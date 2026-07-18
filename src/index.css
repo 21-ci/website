@@ -17,24 +17,200 @@
   --animate-pulse-soft: pulse-soft 3s ease-in-out infinite;
 
   @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(24px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
   @keyframes pulse-soft {
-    0%,
-    100% {
-      opacity: 0.5;
-    }
-    50% {
-      opacity: 1;
-    }
+    0%, 100% { opacity: 0.5; }
+    50%       { opacity: 1; }
   }
+}
+
+/* ── Light theme overrides ──────────────────────────────────────────────── */
+html[data-theme="light"] {
+  --color-ink:      #f0f4f8;
+  --color-ink-soft: #e2e8f0;
+  --color-mist:     #0d1117;
+  --color-mist-dim: #4a5568;
+}
+
+html[data-theme="light"] body {
+  color: #0d1117;
+}
+
+html[data-theme="light"] .page-gradient {
+  background: linear-gradient(
+    180deg,
+    #e8f4fd 0%,
+    #d0eaf9 15%,
+    #b8dff5 30%,
+    #c8eac6 55%,
+    #ddf2dd 70%,
+    #eef8ee 85%,
+    #f0f4f8 100%
+  );
+}
+
+/* Invert the white-alpha glass panels for light mode */
+html[data-theme="light"] .glass-panel {
+  background: rgba(255, 255, 255, 0.75) !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  color: #0d1117 !important;
+}
+
+/* ── Light theme: text ──────────────────────────────────────────────────── */
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4 {
+  color: #0d1117;
+}
+
+html[data-theme="light"] header nav a:not(.btn-primary):not(.btn-dark):not(.btn-outline) {
+  color: rgba(13, 17, 23, 0.7) !important;
+}
+html[data-theme="light"] header nav a:not(.btn-primary):not(.btn-dark):not(.btn-outline):hover {
+  color: #0d1117 !important;
+  background-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+/* ── Light theme: terminal windows keep dark-mode colors ────────────────── */
+html[data-theme="light"] .terminal-dark {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+html[data-theme="light"] .terminal-dark p,
+html[data-theme="light"] .terminal-dark span {
+  color: inherit !important;
+}
+html[data-theme="light"] .terminal-dark [class~="text-emerald-400"] { color: #34d399 !important; }
+html[data-theme="light"] .terminal-dark [class~="text-sky-400"]     { color: #38bdf8 !important; }
+html[data-theme="light"] .terminal-dark [class~="text-sky-300"]     { color: #7dd3fc !important; }
+html[data-theme="light"] .terminal-dark [class~="text-amber-400"]   { color: #fbbf24 !important; }
+
+/* Preserve gradient text */
+html[data-theme="light"] .gradient-text-hero {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* ── Light theme: navbar toggle button ──────────────────────────────────── */
+html[data-theme="light"] .theme-toggle {
+  border-color: rgba(13, 17, 23, 0.2);
+  color: rgba(13, 17, 23, 0.6);
+}
+html[data-theme="light"] .theme-toggle:hover {
+  border-color: rgba(13, 17, 23, 0.4);
+  color: #0d1117;
+}
+
+/* ── Light theme: hero gradient (darker palette for light bg) ───────────── */
+html[data-theme="light"] .gradient-text-hero {
+  background-image: linear-gradient(
+    100deg,
+    #0a7c3a 0%,
+    #127a50 22%,
+    #0a6fa0 45%,
+    #0050a0 68%,
+    #003080 88%,
+    #0a7c3a 110%
+  );
+}
+
+/* ── Light theme: locale selector trigger ──────────────────────────────── */
+html[data-theme="light"] .locale-trigger {
+  border-color: rgba(13, 17, 23, 0.2) !important;
+  background-color: rgba(0, 0, 0, 0.06) !important;
+  color: rgba(13, 17, 23, 0.75) !important;
+}
+html[data-theme="light"] .locale-trigger:hover {
+  border-color: rgba(13, 17, 23, 0.35) !important;
+  background-color: rgba(0, 0, 0, 0.1) !important;
+}
+html[data-theme="light"] .locale-trigger span,
+html[data-theme="light"] .locale-trigger svg {
+  color: rgba(13, 17, 23, 0.6) !important;
+}
+
+/* ── Light theme: locale dropdown ──────────────────────────────────────── */
+html[data-theme="light"] .locale-dropdown {
+  background-color: rgba(245, 248, 252, 0.99) !important;
+  border-color: rgba(13, 17, 23, 0.1) !important;
+}
+html[data-theme="light"] .locale-dropdown p,
+html[data-theme="light"] .locale-dropdown span {
+  color: rgba(13, 17, 23, 0.65) !important;
+}
+html[data-theme="light"] .locale-dropdown button {
+  color: rgba(13, 17, 23, 0.8) !important;
+}
+html[data-theme="light"] .locale-dropdown [class*="text-brand-green"] {
+  color: var(--color-brand-green) !important;
+}
+html[data-theme="light"] .locale-dropdown .h-px {
+  background-color: rgba(13, 17, 23, 0.08) !important;
+}
+
+/* ── Light theme: pricing cards ─────────────────────────────────────────── */
+html[data-theme="light"] #pricing .pricing-card {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(13, 17, 23, 0.12) !important;
+}
+html[data-theme="light"] #pricing .pricing-card[data-featured] {
+  background-color: rgba(74, 196, 79, 0.07) !important;
+  border-color: rgba(74, 196, 79, 0.35) !important;
+}
+html[data-theme="light"] #pricing .pricing-card [class*="text-brand-green"] {
+  color: var(--color-brand-green) !important;
+}
+
+/* ── Light theme: pricing calculator panel ──────────────────────────────── */
+html[data-theme="light"] #pricing .calc-panel {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(13, 17, 23, 0.12) !important;
+}
+html[data-theme="light"] #pricing .calc-panel [class*="text-brand-green"] {
+  color: var(--color-brand-green) !important;
+}
+html[data-theme="light"] #pricing .calc-panel [class*="text-orange"] {
+  color: rgb(180, 80, 10) !important;
+}
+html[data-theme="light"] #pricing .calc-panel input[type="text"],
+html[data-theme="light"] #pricing .calc-panel input[type="number"] {
+  color: rgba(13, 17, 23, 0.8) !important;
+  border-color: rgba(13, 17, 23, 0.15) !important;
+  background-color: rgba(255, 255, 255, 0.7) !important;
+}
+html[data-theme="light"] #pricing .calc-panel [class*="border-white"] {
+  border-color: rgba(13, 17, 23, 0.08) !important;
+}
+html[data-theme="light"] .calc-slider {
+  background: rgba(0, 0, 0, 0.15);
+}
+html[data-theme="light"] .comp-bar-track {
+  background-color: rgba(0, 0, 0, 0.06) !important;
+}
+html[data-theme="light"] .comp-bar-rival {
+  background-color: rgba(0, 0, 0, 0.14) !important;
+}
+
+/* ── Light theme: pricing section misc text + region toggle ─────────────── */
+html[data-theme="light"] #pricing [class*="text-brand-green"] {
+  color: var(--color-brand-green) !important;
+}
+
+/* Region toggle pill (bg-black/25) */
+html[data-theme="light"] .region-toggle {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+  border-color: rgba(13, 17, 23, 0.1) !important;
+}
+html[data-theme="light"] .region-active {
+  background-color: #0d1117 !important;
+  color: #f0f4f8 !important;
+}
+
+/* ── Smooth theme transition ────────────────────────────────────────────── */
+*, *::before, *::after {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease;
 }
 
 html {
@@ -46,7 +222,22 @@ body {
   overflow-x: hidden;
 }
 
-/* Pricing calculator range slider */
+h1, h2, h3, h4 {
+  text-shadow: 0 1px 14px rgba(5, 6, 7, 0.92);
+}
+
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4 {
+  text-shadow: 0 1px 8px rgba(240, 244, 248, 0.8);
+}
+
+/* ── Competitor bar chart defaults (dark mode) ───────────────────────────── */
+.comp-bar-track { background-color: rgba(255, 255, 255, 0.05); }
+.comp-bar-rival { background-color: rgba(255, 255, 255, 0.16); }
+
+/* ── Pricing calculator range slider ────────────────────────────────────── */
 .calc-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -79,12 +270,53 @@ body {
   cursor: pointer;
 }
 
+/* ── Hero gradient text ─────────────────────────────────────────────────── */
+.gradient-text-hero {
+  background: linear-gradient(
+    100deg,
+    #00FF87 0%,
+    #aaffd4 22%,
+    #60EFFF 45%,
+    #38bfff 68%,
+    #0070F3 88%,
+    #00FF87 110%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-flow 3s linear infinite;
+}
+
+@keyframes gradient-flow {
+  0%   { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+/* ── Partners marquee ───────────────────────────────────────────────────── */
+.marquee-wrapper {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
 ::selection {
   background: rgba(12, 140, 233, 0.4);
   color: #fff;
 }
 
-/* The Figma page flow: black -> blue -> green -> dark footer */
+/* ── Page gradient (dark default) ───────────────────────────────────────── */
 .page-gradient {
   background: linear-gradient(
     180deg,
@@ -101,9 +333,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

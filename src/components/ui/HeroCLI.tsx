@@ -247,7 +247,7 @@ export function HeroCLI() {
         {/* scrollable terminal body - dark */}
         <div
           ref={termRef}
-          className="overflow-y-auto bg-[#0d1117] px-4 pt-3 pb-2 font-mono text-[11px] leading-relaxed"
+          className="terminal-dark overflow-y-auto bg-[#0d1117] px-4 pt-3 pb-2 font-mono text-[11px] leading-relaxed"
           style={{ height: 268 }}
         >
           {/* CMD1 */}
@@ -321,7 +321,7 @@ export function HeroCLI() {
         </div>
 
         {/* status bar - always visible */}
-        <div className="flex items-center gap-3 border-t border-white/10 bg-[#0a0c10] px-4 py-2">
+        <div className="terminal-dark flex items-center gap-3 border-t border-white/10 bg-[#0a0c10] px-4 py-2">
           <span className="font-mono text-[10px] text-white/30">
             url <span className="text-sky-400">{URL}</span>
           </span>

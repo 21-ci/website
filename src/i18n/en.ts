@@ -8,25 +8,26 @@ export const en = {
     bookCall: "book a call",
   },
   hero: {
-    titleStart: "First open-source-first ",
-    titleAccent: "serverless cloud in Central Asia",
+    titleStart: "21 cloud - ",
+    titleAccent: "simple and cheap cloud solutions in Central Asia",
+    subtitle: "Just bring your code and we'll deploy it for you. You pay only while it's running, never for idle time like with a VPS.",
     features: [
       {
-        lead: "Up to 130x faster starts from AWS Lambda*",
-        text: ": launch faster, answer faster, get billed only for real execution time.",
+        lead: "Cut cloud hosting costs by up to 70%",
+        text: " with zero idle tax — billed only for real execution time, nothing when idle.",
       },
       {
-        lead: "Fair scaling and pricing",
-        text: ": get billed less (or even nothing! check out our generous free tiers) for services with smaller load, and optimize your spendings on high load. Don't need to choose anything - we do that for you.",
+        lead: "Sub-10ms latency and strict data sovereignty",
+        text: ": servers in Tashkent, Almaty, and Frankfurt. Be faster than your competitors and compliant by default - two ducks with one shot",
       },
       {
-        lead: "Data Sovereignty & low ping",
-        text: ": We have servers in Tashkent, Almaty and Frankfurt. Keep your users' data compliant with local laws and don't think about latency.",
+        lead: "Open-source, zero lock-in *",
+        text: ": feel free run the same cloud stack on your own hardware. We support opensource projects - because we're ourselves opensource-first",
       },
     ],
     ctaPrimary: "book a call",
-    ctaSecondary: "see our free & open-source solutions",
-    footnote: "* compared to average AWS Lambda cold start; measured on our WASM runtime",
+    ctaSecondary: "GitHub",
+    footnote: "* Looking for the catch? There isn't one. We just believe in open-source. Premium support and SLAs are available for enterprise clients.",
   },
   pricing: {
     title: "pricing",
@@ -39,7 +40,7 @@ export const en = {
       free: {
         name: "Free",
         tagline: "for pet projects and students",
-        features: ["{requests} requests / month free", "{compute} GB·s compute free", "Cold starts under 10ms", "Community support"],
+        features: ["{requests} requests / month free", "{compute} GB/s compute free", "Cold starts under 10ms", "Community support"],
         cta: "start free",
       },
       payg: {
@@ -64,6 +65,8 @@ export const en = {
         cta: "contact us",
       },
     },
+    tierLowLoad: "Low load (low price)",
+    tierHighLoad: "High load (better stability)",
     perUnitFrom: "from {price}",
     custom: "custom",
     perMonth: "/mo",
@@ -74,20 +77,12 @@ export const en = {
     cta: "GitHub repository",
     terminalRunning: "→ your own cloud is running",
   },
-  manifesto: {
-    // Protected founder copy - kept in the original English across all locales.
-    title: "Cloud should be cheap. And open.",
-    paragraphs: [
-      "Most clouds bill you for breathing. We do not think that is fine. 21CI is GPLv3 forever, 21cloud.uz has a real free tier, and the two are the same software. So if our prices ever stop making sense, you can walk away with your .wasm and keep going.",
-    ],
-    closing: "Built in Tashkent. Hosted across regions. Powered by plov. ♥",
-  },
   founder: {
     title: "questions? get our founder on the phone",
     subtitle:
       "we're working Mon-Sun 9:00-19:00. But if you have anything urgent - don't worry, we got your back!",
-    role: "Founder of 21 Cloud\n5+ years Backend developer and DevOps",
-    bio: "5+ years Backend and Devops, Series founder",
+    role: "Founder of 21 Cloud",
+    bio: "5+ years Backend & DevOps, serial founder",
     labels: { email: "email:", phone: "phone:", telegram: "telegram:", whatsapp: "whatsapp:" },
     regions: {
       uz: "Republic of Uzbekistan",
@@ -123,34 +118,33 @@ export const en = {
   },
   compare: {
     title: "how we compare",
-    subtitle: "Approximate figures; ping measured from your selected region to the nearest available datacenter. Prices are public list rates as of 2025.",
     pingRegionLabel: "Ping from",
     coldStart: "Cold start",
     pingCol: "Ping",
-    languages: "Languages / Runtimes",
+    languages: "Runtimes",
     requests: "Per 1M requests",
     provider: "Provider",
     local: "local",
   },
   features: {
-    title: "why serverless?",
-    subtitle: "Write a function. We handle servers, scaling, and uptime. You pay per millisecond of execution - nothing when idle.",
+    title: "why 21 cloud?",
+    subtitle: "Write or migrate a function - and we handle servers, scaling, uptime and optimizations",
     cards: [
       {
-        title: "one bill, unlimited services",
-        body: "10 microservices, an API, cron jobs, and webhooks - one account. No VPS instances to rent, patch, or restart at 3 am.",
+        title: "one account - unlimited services",
+        body: "You can A/B test your hypothesises, make your ideas come true - no need to worry about servers scaling, load balancing and other stuff.",
       },
       {
-        title: "zero cost when idle",
-        body: "A VPS costs $30/mo whether it serves 1 request or 1 million. 21 Cloud charges nothing overnight, on weekends, or between spikes.",
+        title: "easy to calculate project spending",
+        body: "Why spend money on renting servers 24/7 or guess on spikes? Spend money only when clients use your app and generate you revenue, saving money to deliver a better product.",
       },
       {
-        title: "sub-10ms cold starts",
-        body: "Functions wake up in under 10ms. No containers to spin up - your users see instant responses every time.",
+        title: "5-10ms cold starts",
+        body: "AWS Lambda containers can start for 100ms and code executes for 2-5ms - that's pure robbery! Being with 21 cloud shows that you care about your client time, and your wallet.",
       },
       {
         title: "data stays in your region",
-        body: "Servers in Tashkent, Almaty, and Frankfurt. Stay compliant with local data laws - no extra configuration needed.",
+        body: "Servers in Tashkent, Almaty, and Frankfurt: stay compliant and be closer to your customers.",
       },
       {
         title: "open source, zero lock-in",
@@ -158,7 +152,11 @@ export const en = {
       },
       {
         title: "works with your existing code",
-        body: "No security configs, access policies, or rewrites needed. Make minimal changes to your code and deploy in minutes.",
+        body: "Make minimal changes (like adding a connector to your framework) and it just works! If you will have any struggles - feel free to contact us, we'll help you migrate - remember, there's no cloud vendor lock-in!",
+      },
+      {
+        title: "smaller infra team needed",
+        body: "No infra team needed, one developer can ship and operate a production service - saves money on hiring personnel.",
       },
     ],
   },

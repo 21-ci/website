@@ -4,11 +4,15 @@ import { ContactBlock } from "../ui/ContactBlock";
 import { ButtonLink } from "../ui/Button";
 import { LanyardSafe } from "../effects/LanyardSafe";
 import { useLocale } from "../../context/LocaleContext";
+import { useTheme } from "../../context/ThemeContext";
 import { contacts, FOUNDER_NAME } from "../../content/contacts";
 import { BOOK_CALL_URL } from "../../content/links";
+import { trackCta, trackContact, telegramUrl } from "../../lib/analytics";
 
 export function FounderContact() {
   const { dict } = useLocale();
+  const { theme } = useTheme();
+  const L = theme === "light";
   const f = dict.founder;
   const telegram = contacts.find((c) => c.telegram)?.telegram ?? "@goserverless";
 
@@ -16,7 +20,7 @@ export function FounderContact() {
     <section id="contacts" className="scroll-mt-24 overflow-visible pb-20 sm:pb-28">
       <Container>
         {/* The "bar" the lanyard hangs from - flush with the top of the canvas */}
-        <div className="h-px bg-white/12" />
+        <div className={`h-px ${L ? "bg-gray-200" : "bg-white/12"}`} />
 
         <div className="grid grid-cols-1 items-start gap-x-8 lg:grid-cols-5">
           {/* Lanyard - canvas starts at the separator line, rope hangs down from it */}
@@ -29,23 +33,30 @@ export function FounderContact() {
           {/* Heading + CTA + contacts */}
           <div className="order-2 pt-10 lg:order-none lg:col-span-3 lg:pt-12">
             <SectionHeading>{f.title}</SectionHeading>
-            <p className="mt-4 max-w-xl text-lg text-white/85">{f.subtitle}</p>
+            <p className={`mt-4 max-w-xl text-lg ${L ? "text-gray-600" : "text-white/85"}`}>{f.subtitle}</p>
 
             {/* CTA card - above contacts */}
-            <div className="mt-8 flex flex-col gap-5 rounded-3xl border border-white/12 bg-black/25 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-              <div>
-                <h4 className="text-xl font-semibold text-white">{f.cta.title}</h4>
-                <p className="mt-1 max-w-md text-sm text-white/60">{f.cta.body}</p>
-              </div>
-              <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-                <ButtonLink href={BOOK_CALL_URL} target="_blank" rel="noreferrer" variant="primary">
+            <div className={`mt-8 rounded-3xl border p-10 sm:p-14 ${L ? "border-gray-200 bg-gray-50" : "border-white/12 bg-black/25"}`}>
+              <h4 className={`text-3xl font-bold sm:text-4xl lg:text-5xl leading-tight ${L ? "text-gray-900" : "text-white"}`}>{f.cta.title}</h4>
+              <p className={`mt-4 max-w-lg text-lg ${L ? "text-gray-500" : "text-white/60"}`}>{f.cta.body}</p>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <ButtonLink
+                  href={telegramUrl(BOOK_CALL_URL, "cta_contact")}
+                  target="_blank"
+                  rel="noreferrer"
+                  variant="primary"
+                  size="lg"
+                  onClick={() => { trackCta("founder_contact", "book_call"); trackContact("book_call"); }}
+                >
                   {f.cta.book}
                 </ButtonLink>
                 <ButtonLink
-                  href={`https://t.me/${telegram.replace("@", "")}`}
+                  href={telegramUrl(`https://t.me/${telegram.replace("@", "")}`, "cta_contact_tg")}
                   target="_blank"
                   rel="noreferrer"
                   variant="outline"
+                  size="lg"
+                  onClick={() => { trackCta("founder_contact", "open_telegram"); trackContact("open_telegram"); }}
                 >
                   {f.cta.telegram}
                 </ButtonLink>

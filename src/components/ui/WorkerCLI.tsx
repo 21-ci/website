@@ -102,7 +102,7 @@ export function WorkerCLI() {
     <MacWin>
       <div
         ref={termRef}
-        className="overflow-y-auto bg-[#0d1117] px-4 py-3 font-mono text-[11px] leading-relaxed"
+        className="terminal-dark overflow-y-auto bg-[#0d1117] px-4 py-3 font-mono text-[11px] leading-relaxed"
         style={{ height: 260 }}
       >
         {lines.map((l, i) =>

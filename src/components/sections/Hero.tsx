@@ -3,7 +3,9 @@ import { ButtonLink } from "../ui/Button";
 import { FeatureItem } from "../ui/FeatureItem";
 import { HeroCLI } from "../ui/HeroCLI";
 import { useLocale } from "../../context/LocaleContext";
+import { useTheme } from "../../context/ThemeContext";
 import { BOOK_CALL_URL, GITHUB_URL } from "../../content/links";
+import { trackCta, trackContact, telegramUrl } from "../../lib/analytics";
 
 // One icon per hero feature bullet (5 total after merge).
 const FEATURE_ICONS = [
@@ -25,6 +27,8 @@ const FEATURE_ICONS = [
 
 export function Hero() {
   const { dict } = useLocale();
+  const { theme } = useTheme();
+  const L = theme === "light";
   const hero = dict.hero;
 
   return (
@@ -33,12 +37,24 @@ export function Hero() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_420px] lg:items-start lg:gap-16">
           {/* Left: headline + features + CTAs */}
           <div>
-            <h1 className="max-w-2xl animate-fade-up text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <div className={`mb-5 animate-fade-up inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium backdrop-blur-sm ${
+              L
+                ? "border-gray-300 bg-gray-100/80 text-gray-600"
+                : "border-white/15 bg-white/[0.06] text-white/70"
+            }`}>
+              ✨ NOW IN PUBLIC BETA
+            </div>
+
+            <h1 className={`max-w-2xl animate-fade-up text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl ${L ? "text-gray-900" : "text-white"}`}>
               {hero.titleStart}
-              <span className="text-brand-green">{hero.titleAccent}</span>
+              <span className="gradient-text-hero">{hero.titleAccent}</span>
             </h1>
 
-            <ul className="mt-10 space-y-4">
+            <p className={`mt-6 max-w-xl text-lg leading-relaxed animate-fade-up ${L ? "text-gray-600" : "text-white/60"}`} style={{ animationDelay: "150ms" }}>
+              {hero.subtitle}
+            </p>
+
+            <ul className="mt-8 space-y-4">
               {hero.features.map((f, i) => (
                 <FeatureItem key={f.lead} lead={f.lead} text={f.text} index={i} icon={FEATURE_ICONS[i]} />
               ))}
@@ -48,10 +64,24 @@ export function Hero() {
               className="mt-12 flex flex-col gap-3 animate-fade-up sm:flex-row sm:items-center"
               style={{ animationDelay: "550ms" }}
             >
-              <ButtonLink href={BOOK_CALL_URL} target="_blank" rel="noreferrer" size="lg" variant="primary">
+              <ButtonLink
+                href={telegramUrl(BOOK_CALL_URL, "cta_hero")}
+                target="_blank"
+                rel="noreferrer"
+                size="lg"
+                variant="primary"
+                onClick={() => { trackCta("hero", "book_call"); trackContact("hero_book_call"); }}
+              >
                 {hero.ctaPrimary}
               </ButtonLink>
-              <ButtonLink href={GITHUB_URL} target="_blank" rel="noreferrer" size="lg" variant="dark">
+              <ButtonLink
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noreferrer"
+                size="lg"
+                variant="dark"
+                onClick={() => trackCta("hero", "view_github")}
+              >
                 {hero.ctaSecondary}
                 <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M3 8h10M9 4l4 4-4 4" />
@@ -59,7 +89,7 @@ export function Hero() {
               </ButtonLink>
             </div>
 
-            <p className="mt-8 text-xs text-white/40">{hero.footnote}</p>
+            <p className={`mt-8 text-xs ${L ? "text-gray-400" : "text-white/40"}`}>{hero.footnote}</p>
           </div>
 
           {/* Right: interactive CLI demo - desktop only */}

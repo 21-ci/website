@@ -6,6 +6,10 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
+ARG VITE_GA_MEASUREMENT_ID
+ENV VITE_GA_MEASUREMENT_ID=$VITE_GA_MEASUREMENT_ID
+ARG VITE_META_PIXEL_ID
+ENV VITE_META_PIXEL_ID=$VITE_META_PIXEL_ID
 RUN npm run build
 
 # serve

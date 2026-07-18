@@ -7,33 +7,128 @@
   ],
   "resources": [
     {
-      "id": "vcpu",
-      "unit": "per vCPU-second",
-      "priceUsd": { "tashkent": 0.0000175, "almaty": 0.0000205, "frankfurt": 0.000022 }
-    },
-    {
-      "id": "memory",
-      "unit": "per GB-second",
-      "priceUsd": { "tashkent": 0.0000021, "almaty": 0.0000025, "frankfurt": 0.0000028 }
-    },
-    {
-      "id": "requests",
+      "id": "wasm-requests",
+      "tier": "low-load",
+      "label": "Low Load",
       "unit": "per 1M requests",
-      "priceUsd": { "tashkent": 0.18, "almaty": 0.20, "frankfurt": 0.22 }
+      "priceUsd": { "tashkent": 0.07, "almaty": 0.07, "frankfurt": 0.07 }
+    },
+    {
+      "id": "wasm-compute",
+      "tier": "low-load",
+      "label": "Low Load",
+      "unit": "per GB·s compute",
+      "priceUsd": { "tashkent": 0.0001, "almaty": 0.0001, "frankfurt": 0.0001 }
+    },
+    {
+      "id": "microvm-requests",
+      "tier": "high-load",
+      "label": "High Load",
+      "unit": "per 1M requests",
+      "priceUsd": { "tashkent": 0.15, "almaty": 0.15, "frankfurt": 0.15 }
+    },
+    {
+      "id": "microvm-compute",
+      "tier": "high-load",
+      "label": "High Load",
+      "unit": "per GB·s compute",
+      "priceUsd": { "tashkent": 0.000025, "almaty": 0.000025, "frankfurt": 0.000025 }
     },
     {
       "id": "egress",
+      "tier": "high-load",
+      "unit": "per GB egress",
+      "priceUsd": { "tashkent": 0.02, "almaty": 0.03, "frankfurt": 0.04 }
+    },
+    {
+      "id": "egress",
+      "tier": "low-load",
       "unit": "per GB egress",
       "priceUsd": { "tashkent": 0.02, "almaty": 0.03, "frankfurt": 0.04 }
     }
   ],
   "freeTier": {
     "requests": 1000000,
-    "computeGbS": 400000
+    "computeGbS": 2000
   },
   "tiers": [
-    { "id": "free",       "kind": "fixed", "amountUsd": 0 },
-    { "id": "payg",       "kind": "from",  "fromResource": "vcpu", "featured": true },
+    { "id": "free",       "kind": "fixed",  "amountUsd": 0 },
+    { "id": "payg",       "kind": "from",   "fromResource": "wasm-requests", "featured": true },
     { "id": "enterprise", "kind": "custom" }
+  ],
+  "executionModes": [
+    {
+      "id": "wasm",
+      "label": "Low Load",
+      "description": "On-demand execution with sub-millisecond cold starts — great for light or sporadic traffic",
+      "requestsResourceId": "wasm-requests",
+      "computeResourceId": "wasm-compute"
+    },
+    {
+      "id": "microvm",
+      "label": "High Load",
+      "description": "Dedicated execution tier activated automatically when your traffic exceeds 250 RPS",
+      "requestsResourceId": "microvm-requests",
+      "computeResourceId": "microvm-compute"
+    }
+  ],
+  "optimizationRps": 250,
+  "competitors": [
+    {
+      "id": "aws-lambda",
+      "name": "AWS Lambda",
+      "type": "payg",
+      "coldStartMs": 70,
+      "freeTierRequests": 1000000,
+      "freeTierGbS": 400000,
+      "pricePerMReqUsd": 0.20,
+      "pricePerGbSUsd": 0.0000166667,
+      "baselineRamMb": 60
+    },
+    {
+      "id": "cloudflare-workers",
+      "name": "Cloudflare Workers",
+      "type": "payg",
+      "coldStartMs": 5,
+      "freeTierRequests": 3000000,
+      "freeTierGbS": 3750,
+      "pricePerMReqUsd": 0.30,
+      "pricePerGbSUsd": 0.00003012,
+      "maxRamMb": 128
+    },
+    {
+      "id": "vercel-functions",
+      "name": "Vercel Functions",
+      "type": "payg",
+      "coldStartMs": 100,
+      "freeTierRequests": 1000000,
+      "freeTierGbS": 28800,
+      "pricePerMReqUsd": 0.60,
+      "pricePerGbSUsd": 0.000022,
+      "baselineRamMb": 60
+    },
+    {
+      "id": "yandex-cloud",
+      "name": "Yandex Cloud",
+      "type": "payg",
+      "coldStartMs": 150,
+      "freeTierRequests": 1000000,
+      "freeTierGbS": 36000,
+      "pricePerMReqUsd": 0.21,
+      "pricePerGbSUsd": 0.000020,
+      "baselineRamMb": 60
+    },
+    {
+      "id": "railway",
+      "name": "Railway",
+      "type": "vps",
+      "tiers": [
+        { "maxRps": 5,    "priceUsdMonth": 5,   "label": "Hobby" },
+        { "maxRps": 30,   "priceUsdMonth": 20,  "label": "Pro (1×)" },
+        { "maxRps": 120,  "priceUsdMonth": 60,  "label": "Pro (3×)" },
+        { "maxRps": 400,  "priceUsdMonth": 180, "label": "Pro (9×)" },
+        { "maxRps": null, "priceUsdMonth": 500, "label": "Pro (25×)" }
+      ]
+    }
   ]
 }

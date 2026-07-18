@@ -10,7 +10,7 @@ interface FounderBadgeProps {
  * The Figma white ID-badge card with a hanging strap.
  * Used as the non-WebGL fallback for the 3D Lanyard.
  */
-export function FounderBadge({ name, role, bio }: FounderBadgeProps) {
+export function FounderBadge({ name, role: _role, bio: _bio }: FounderBadgeProps) {
   return (
     <div className="flex flex-col items-center">
       {/* strap */}
@@ -20,16 +20,11 @@ export function FounderBadge({ name, role, bio }: FounderBadgeProps) {
         <div className="relative mx-auto overflow-hidden rounded-t-[6.5rem] rounded-b-xl">
           <img
             src={founderPhoto}
-            alt={`${name}, ${role}`}
-            className="h-52 w-full object-cover"
+            alt={name}
+            className="h-64 w-full object-cover"
             loading="lazy"
           />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pb-2 pt-8">
-            <p className="text-lg font-bold text-white">{name}</p>
-            <p className="text-xs font-medium text-brand-blue">{role}</p>
-          </div>
         </div>
-        <p className="mt-3 text-sm text-neutral-700">{bio}</p>
       </div>
     </div>
   );

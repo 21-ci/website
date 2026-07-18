@@ -1,28 +1,26 @@
 import { Container } from "../ui/Container";
 import { Logo } from "../ui/Logo";
 import { useLocale } from "../../context/LocaleContext";
+import { useTheme } from "../../context/ThemeContext";
 import { TOS_URL, TOS_URL_LABEL } from "../../content/contacts";
 
 export function Footer() {
   const { dict } = useLocale();
+  const { theme } = useTheme();
+  const L = theme === "light";
   const f = dict.footer;
 
   return (
-    <footer className="border-t border-white/10 py-10">
+    <footer className={`border-t py-10 ${L ? "border-gray-200" : "border-white/10"}`}>
       <Container>
-        <div className="flex flex-col gap-6 text-xs leading-relaxed text-white/45 sm:text-sm md:flex-row md:justify-between">
-          <p className="max-w-sm">{f.sharing}</p>
-          <div className="max-w-xl space-y-1 md:text-right">
-            <p>{f.registration}</p>
-            <p>{f.proof}</p>
-            <p className="mt-2 italic">{f.publicOffer}</p>
-          </div>
-        </div>
-        <div className="mt-8 flex flex-col items-start gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className={`text-xs leading-relaxed sm:text-sm ${L ? "text-gray-500" : "text-white/45"}`}>
+          {f.sharing} {f.registration} {f.proof} {f.publicOffer}
+        </p>
+        <div className={`mt-8 flex flex-col items-start gap-4 border-t pt-6 sm:flex-row sm:items-center sm:justify-between ${L ? "border-gray-200" : "border-white/10"}`}>
           <Logo className="h-7 w-auto" />
-          <p className="text-xs text-white/45">
+          <p className={`text-xs ${L ? "text-gray-500" : "text-white/45"}`}>
             {f.tosBefore}
-            <a href={TOS_URL} className="text-white/70 underline-offset-4 hover:underline">
+            <a href={TOS_URL} className={`underline-offset-4 hover:underline ${L ? "text-gray-700" : "text-white/70"}`}>
               {TOS_URL_LABEL}
             </a>
           </p>

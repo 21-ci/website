@@ -3,28 +3,120 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="21 Cloud - go serverless without having to rebuild. Serverless hosting in Tashkent and Almaty with zero vendor lock-in."
-    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Primary SEO -->
+    <title>21 Cloud — Cheap Serverless Hosting in Central Asia</title>
+    <meta name="description" content="Pay-as-you-go serverless and container hosting in Uzbekistan &amp; Kazakhstan. Sub-10ms cold starts, 70% cheaper than AWS Lambda. No idle fees, no vendor lock-in. Open-source." />
+    <meta name="keywords" content="cheap cloud hosting, serverless hosting, container hosting, uzbekistan hosting, kazakhstan hosting, central asia cloud, pay as you go hosting, cheap serverless, serverless functions, cloud hosting tashkent, cloud hosting almaty, AWS Lambda alternative, cheap VPS alternative, serverless uzbekistan, облачный хостинг узбекистан, serverless казахстан" />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="21 Cloud" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="21 Cloud" />
+    <meta property="og:title" content="21 Cloud — Cheap Serverless Hosting in Central Asia" />
+    <meta property="og:description" content="Pay-as-you-go serverless and container hosting in Uzbekistan &amp; Kazakhstan. Sub-10ms cold starts, 70% cheaper than AWS Lambda. No idle fees." />
+    <meta property="og:url" content="https://21cloud.uz/en/" />
+    <meta property="og:image" content="https://21cloud.uz/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:locale:alternate" content="uz_UZ" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="21 Cloud — Cheap Serverless Hosting in Central Asia" />
+    <meta name="twitter:description" content="70% cheaper than AWS Lambda. Serverless &amp; container hosting in Uzbekistan, Kazakhstan, Frankfurt. No idle fees." />
+    <meta name="twitter:image" content="https://21cloud.uz/og-image.png" />
+
+    <!-- Canonical + hreflang (updated dynamically by LocaleContext) -->
+    <link rel="canonical" href="https://21cloud.uz/en/" />
+    <link rel="alternate" hreflang="en" href="https://21cloud.uz/en/" />
+    <link rel="alternate" hreflang="ru" href="https://21cloud.uz/ru/" />
+    <link rel="alternate" hreflang="uz" href="https://21cloud.uz/uz/" />
+    <link rel="alternate" hreflang="kk" href="https://21cloud.uz/kz/" />
+    <link rel="alternate" hreflang="de" href="https://21cloud.uz/de/" />
+    <link rel="alternate" hreflang="x-default" href="https://21cloud.uz/en/" />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://21cloud.uz/#organization",
+          "name": "21 Cloud",
+          "url": "https://21cloud.uz",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://21cloud.uz/favicon.svg"
+          },
+          "description": "Pay-as-you-go serverless and container hosting in Central Asia. Servers in Tashkent, Almaty, and Frankfurt.",
+          "foundingDate": "2024",
+          "areaServed": ["UZ", "KZ", "DE"],
+          "sameAs": ["https://github.com/21cloud-uz"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://21cloud.uz/#website",
+          "url": "https://21cloud.uz",
+          "name": "21 Cloud",
+          "publisher": { "@id": "https://21cloud.uz/#organization" },
+          "inLanguage": ["en", "ru", "uz", "kk", "de"]
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "21 Cloud Serverless Platform",
+          "applicationCategory": "CloudPlatform",
+          "operatingSystem": "Any",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+            "description": "Free tier: 1M requests/month + 1500 GB-s compute"
+          },
+          "publisher": { "@id": "https://21cloud.uz/#organization" },
+          "description": "Serverless and container hosting with sub-10ms cold starts. Pay only for execution time, not idle time."
+        }
+      ]
+    }
+    </script>
+
+    <!-- Meta Pixel -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '%VITE_META_PIXEL_ID%');
+      fbq('track', 'PageView');
+    </script>
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <title>21 Cloud - go serverless without having to rebuild</title>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PX8MDM1LWV"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=%VITE_GA_MEASUREMENT_ID%"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'G-PX8MDM1LWV');
+      gtag('config', '%VITE_GA_MEASUREMENT_ID%');
     </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=%VITE_META_PIXEL_ID%&ev=PageView&noscript=1"
+    /></noscript>
   </body>
 </html>

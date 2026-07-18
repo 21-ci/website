@@ -9,25 +9,26 @@ export const de: Dict = {
     bookCall: "Gespräch buchen",
   },
   hero: {
-    titleStart: "Die erste open-source-first ",
-    titleAccent: "Serverless-Cloud in Zentralasien",
+    titleStart: "21 cloud — ",
+    titleAccent: "einfache und günstige Cloud-Lösungen in Zentralasien",
+    subtitle: "Code hochladen — wir deployen ihn selbst. Du zahlst nur, wenn er läuft — nicht wie bei VPS, wo du für Leerlauf zahlst.",
     features: [
       {
-        lead: "Bis zu 130× schnellere Starts als AWS Lambda*",
-        text: ": schneller starten, schneller antworten, nur für echte Ausführungszeit zahlen.",
+        lead: "Cloud-Kosten um bis zu 70% senken",
+        text: " ohne Leerlauf-Steuer — nur für echte Ausführungszeit abgerechnet, nichts im Leerlauf.",
       },
       {
-        lead: "Faires Skalieren & faire Preise",
-        text: ": weniger zahlen (oder gar nichts - entdecke unsere großzügige Free-Tier) bei geringer Last, Kosten optimieren bei Spitzenlast. Nichts auswählen nötig - das erledigen wir.",
+        lead: "Sub-10ms-Latenz und strikte Datensouveränität",
+        text: ": Server in Taschkent, Almaty und Frankfurt. Schneller als die Konkurrenz und standardmäßig compliant — zwei Fliegen, eine Klappe",
       },
       {
-        lead: "Datensouveränität & niedriger Ping",
-        text: ": wir haben Server in Taschkent, Almaty und Frankfurt. Daten datenschutzkonform halten und keine Latenzen.",
+        lead: "Open-Source, kein Lock-in *",
+        text: ": denselben Cloud-Stack auf eigener Hardware betreiben. Wir unterstützen Open-Source-Projekte — weil wir selbst Open-Source-first sind",
       },
     ],
     ctaPrimary: "Gespräch buchen",
-    ctaSecondary: "Unsere kostenlosen Open-Source-Lösungen",
-    footnote: "* verglichen mit durchschnittlichem AWS Lambda Cold Start; gemessen auf unserem WASM-Runtime",
+    ctaSecondary: "GitHub",
+    footnote: "* dachtest du, da ist ein Haken? Nein — wir wollten nur erwähnen: Sicherheits-Patches, Abrechnung und Support sind per Lizenz verfügbar. Schreib uns, wenn du Interesse hast",
   },
   pricing: {
     title: "Preise",
@@ -65,6 +66,8 @@ export const de: Dict = {
         cta: "Kontakt aufnehmen",
       },
     },
+    tierLowLoad: "Geringe Last (günstiger Preis)",
+    tierHighLoad: "Hohe Last (bessere Stabilität)",
     perUnitFrom: "ab {price}",
     custom: "individuell",
     perMonth: "/Monat",
@@ -74,13 +77,6 @@ export const de: Dict = {
     body: "21 Cloud ist Open-Source zuerst. Nutze genau dieselbe Infrastruktursoftware wie wir - auf deiner eigenen Hardware. Kostenlos installieren und Cloud-Dienste mit wenigen Klicks auf On-Prem migrieren.",
     cta: "GitHub-Repository",
     terminalRunning: "→ deine eigene Cloud läuft",
-  },
-  manifesto: {
-    title: "Cloud should be cheap. And open.",
-    paragraphs: [
-      "Most clouds bill you for breathing. We do not think that is fine. 21CI is GPLv3 forever, 21cloud.uz has a real free tier, and the two are the same software. So if our prices ever stop making sense, you can walk away with your .wasm and keep going.",
-    ],
-    closing: "Built in Tashkent. Hosted across regions. Powered by plov. ♥",
   },
   founder: {
     title: "Fragen? Ruf direkt beim Gründer an",
@@ -122,8 +118,8 @@ export const de: Dict = {
     frankfurt: "Frankfurt",
   },
   features: {
-    title: "warum serverless?",
-    subtitle: "Du schreibst Funktionen. Wir übernehmen Server, Skalierung und Uptime. Du zahlst pro Millisekunde Ausführung - nichts im Leerlauf.",
+    title: "warum 21 cloud?",
+    subtitle: "Schreib oder migriere eine Funktion — wir übernehmen Server, Skalierung, Uptime und Optimierungen",
     cards: [
       {
         title: "eine Rechnung, beliebig viele Dienste",
@@ -149,6 +145,10 @@ export const de: Dict = {
         title: "funktioniert mit bestehendem Code",
         body: "Keine Sicherheitskonfigurationen oder Umschreibungen nötig. Minimale Änderungen - Deploy in Minuten.",
       },
+      {
+        title: "kleineres Infra-Team nötig",
+        body: "Kein dediziertes Infra-Team nötig — ein Entwickler kann einen Production-Service deployen und betreiben. Spart Personalkosten.",
+      },
     ],
   },
   calc: {
@@ -164,11 +164,10 @@ export const de: Dict = {
   },
   compare: {
     title: "Wie wir im Vergleich abschneiden",
-    subtitle: "Näherungswerte; Ping gemessen aus deiner gewählten Region zum nächsten Rechenzentrum. Preise sind öffentliche Listenpreise Stand 2025.",
     pingRegionLabel: "Ping aus",
     coldStart: "Cold Start",
     pingCol: "Ping",
-    languages: "Sprachen / Runtimes",
+    languages: "Runtimes (Programmiersprachen und Frameworks)",
     requests: "Pro 1M Anfragen",
     provider: "Anbieter",
     local: "lokal",

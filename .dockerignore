@@ -4,3 +4,4 @@ dist
 .github
 misc
 *.md
+.env

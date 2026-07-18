@@ -91,8 +91,8 @@ export function DotField({ gap = 28, radius = 140, className = "" }: DotFieldPro
         const pdy = d.oy - pointer.y;
         const pd2 = pdx * pdx + pdy * pdy;
         const near = pd2 < r2 * 4 ? 1 - Math.sqrt(pd2) / (radius * 2) : 0;
-        const alpha = 0.10 + near * 0.5;
-        const size = 1 + near * 0.8;
+        const alpha = 0.22 + near * 0.6;
+        const size = 1.19 + near * 0.85;
 
         ctx.beginPath();
         ctx.arc(d.x, d.y, size, 0, Math.PI * 2);

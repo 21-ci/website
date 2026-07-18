@@ -45,7 +45,7 @@ function drawCover(
  * Portrait badge: full-bleed photo, bottom caption strip with name + role.
  * Canvas 1024x720 creates an atlas where the front face sits on the left half.
  */
-export function useBadgeTexture({ name, role, photoUrl, logoUrl }: BadgeParams) {
+export function useBadgeTexture({ name: _name, role: _role, photoUrl, logoUrl }: BadgeParams) {
   const [texture, setTexture] = useState<THREE.CanvasTexture | null>(null);
 
   useEffect(() => {
@@ -60,7 +60,6 @@ export function useBadgeTexture({ name, role, photoUrl, logoUrl }: BadgeParams) 
 
     // Card face UV: v goes 0.002 → 0.757 (top 75.7% of canvas is visible on card)
     const VISIBLE_H = Math.round(0.757 * H); // 545 - bottom of card face in canvas px
-    const STRIP = 110; // caption strip at bottom of visible area
 
     const canvas = document.createElement("canvas");
     canvas.width = ATLAS_W;
@@ -73,7 +72,7 @@ export function useBadgeTexture({ name, role, photoUrl, logoUrl }: BadgeParams) 
       ctx.fillRect(0, 0, ATLAS_W, H);
 
       // --- Draw Front Face on the Left Half (0 to 512) ---
-      const photoH = VISIBLE_H - STRIP;
+      const photoH = VISIBLE_H;
       if (photo) {
         ctx.save();
         ctx.scale(1, VCORR);
@@ -88,65 +87,23 @@ export function useBadgeTexture({ name, role, photoUrl, logoUrl }: BadgeParams) 
       if (logo) {
         ctx.save();
         ctx.scale(1, VCORR); // Prevents the logo from stretching vertically on the 3D model
-        const logoSize = 48;
+        const logoSize = 80;
         const padding = 24;
         ctx.drawImage(
           logo, 
           FACE_W - logoSize - padding, 
           padding / VCORR, 
           logoSize, 
-          logoSize
+          60
         );
         ctx.restore();
       }
 
-      // Caption strip
-      ctx.fillStyle = "#f0f0f0";
-      ctx.fillRect(0, photoH, FACE_W, STRIP);
-
-      // Thin separator line
-      ctx.strokeStyle = "rgba(0,0,0,0.08)";
-      ctx.lineWidth = 1;
+      // Semicircle tab at the bottom of the card face (drawn below the photo)
+      ctx.fillStyle = "#9ca3af";
       ctx.beginPath();
-      ctx.moveTo(0, photoH);
-      ctx.lineTo(FACE_W, photoH);
-      ctx.stroke();
-
-      // Semicircle tab at the bottom of the card face (drawn below the caption strip)
-      ctx.fillStyle = "#9ca3af"; // Matching the visual grey from the screenshot
-      ctx.beginPath();
-      // Draw a half-circle starting from the bottom edge of the visible area
       ctx.arc(FACE_W / 2, VISIBLE_H, 48, 0, Math.PI, false);
       ctx.fill();
-
-      // --- Draw Text (Horizontally Stretched) ---
-      ctx.save();
-      const H_SCALE = 1 / VCORR; // ~1.316
-      ctx.scale(H_SCALE, 1);
-      
-      // Divide X coordinates by H_SCALE to keep text perfectly centered after X-scaling
-      const centerX = (FACE_W / 2) / H_SCALE;
-
-      // Name - pinned to the top of the reserved area
-      ctx.fillStyle = "#111827";
-      ctx.font = "700 26px Onest, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillText(name, centerX, photoH + 36);
-
-      // Role - multiline support (Up to 2 lines reserved)
-      ctx.fillStyle = "#6b7280";
-      ctx.font = "400 17px Onest, sans-serif";
-      
-      // Catch literal "\n" strings from data payloads, or standard newline characters, limiting to 2 lines
-      const roleLines = role.replace(/\\n/g, '\n').split('\n').slice(0, 2);
-      
-      roleLines.forEach((line, index) => {
-        // Line 1 is drawn at +66, Line 2 is drawn at +88.
-        ctx.fillText(line.trim(), centerX, photoH + 66 + (index * 22));
-      });
-      
-      ctx.restore();
 
       // --- Mirror to Back Face ---
       // Copies the front face onto the right half (512 to 1024) 
@@ -177,7 +134,7 @@ export function useBadgeTexture({ name, role, photoUrl, logoUrl }: BadgeParams) 
     return () => {
       cancelled = true;
     };
-  }, [name, role, photoUrl, logoUrl]);
+  }, [photoUrl, logoUrl]);
 
   return texture;
 }

@@ -63,7 +63,7 @@ export function LocaleSelector() {
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-sm text-white/85 transition-colors hover:border-white/30 hover:bg-white/10"
+        className="locale-trigger flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-sm text-white/85 transition-colors hover:border-white/30 hover:bg-white/10"
       >
         <span className="text-base leading-none">{activeCountry.flag}</span>
         <span className="uppercase">{locale.language}</span>
@@ -82,7 +82,7 @@ export function LocaleSelector() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-white/12 bg-ink-soft/95 shadow-2xl backdrop-blur-xl">
+        <div className="locale-dropdown absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-white/12 bg-ink-soft/95 shadow-2xl backdrop-blur-xl">
           {/* Country row - shows flag + name + language for each option */}
           <div className="px-3 py-2.5">
             <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-white/45">
