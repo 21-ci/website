@@ -42,8 +42,9 @@ function TiltCard({ children, className }: { children: React.ReactNode; classNam
   );
 }
 
+// Icons map 1:1 to the three feature cards: unlimited services · data in region · works with your code.
 const ICONS = [
-  // One bill, unlimited services - stack of servers
+  // One account, unlimited services - stack of servers
   <svg key="stack" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <rect x="2" y="3" width="20" height="5" rx="1.5" />
     <rect x="2" y="10" width="20" height="5" rx="1.5" />
@@ -52,33 +53,14 @@ const ICONS = [
     <circle cx="19" cy="12.5" r="1" fill="currentColor" stroke="none" />
     <circle cx="19" cy="19.5" r="1" fill="currentColor" stroke="none" />
   </svg>,
-  // Zero cost when idle - moon
-  <svg key="moon" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-  </svg>,
-  // Sub-10ms cold starts - lightning
-  <svg key="bolt" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-  </svg>,
-  // Data stays local - location pin
+  // Data stays in your region - location pin
   <svg key="pin" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
     <circle cx="12" cy="9" r="2.5" />
   </svg>,
-  // Open source, zero lock-in - unlock icon
-  <svg key="unlock" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <rect x="3" y="11" width="18" height="11" rx="2" />
-    <path d="M7 11V7a5 5 0 0 1 9.9-1" />
-  </svg>,
   // Works with existing code - code brackets
   <svg key="code" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
-  </svg>,
-  // No DevOps / no extra headcount - person with minus
-  <svg key="no-devops" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <circle cx="9" cy="7" r="4" />
-    <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
-    <line x1="16" y1="11" x2="22" y2="11" />
   </svg>,
 ];
 

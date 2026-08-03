@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Container } from "../ui/Container";
 import { SectionHeading } from "../ui/SectionHeading";
 import { ContactBlock } from "../ui/ContactBlock";
@@ -16,8 +17,22 @@ export function FounderContact() {
   const f = dict.founder;
   const telegram = contacts.find((c) => c.telegram)?.telegram ?? "@goserverless";
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const [lanyardReady, setLanyardReady] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setLanyardReady(true); io.disconnect(); } },
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <section id="contacts" className="scroll-mt-24 overflow-visible pb-20 sm:pb-28">
+    <section ref={sectionRef} id="contacts" className="scroll-mt-24 overflow-visible pb-20 sm:pb-28">
       <Container>
         {/* The "bar" the lanyard hangs from - flush with the top of the canvas */}
         <div className={`h-px ${L ? "bg-gray-200" : "bg-white/12"}`} />
@@ -26,7 +41,7 @@ export function FounderContact() {
           {/* Lanyard - canvas starts at the separator line, rope hangs down from it */}
           <div className="order-1 lg:order-none lg:col-span-2">
             <div className="relative h-[520px] sm:h-[600px] lg:h-[700px]">
-              <LanyardSafe name={FOUNDER_NAME} role={f.role} bio={f.bio} />
+              {lanyardReady && <LanyardSafe name={FOUNDER_NAME} role={f.role} bio={f.bio} />}
             </div>
           </div>
 

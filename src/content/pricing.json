@@ -3,6 +3,7 @@
   "regions": [
     { "id": "tashkent", "flag": "🇺🇿" },
     { "id": "almaty",   "flag": "🇰🇿" },
+    { "id": "dubai",    "flag": "🇦🇪" },
     { "id": "frankfurt","flag": "🇩🇪" }
   ],
   "resources": [
@@ -11,40 +12,40 @@
       "tier": "low-load",
       "label": "Low Load",
       "unit": "per 1M requests",
-      "priceUsd": { "tashkent": 0.07, "almaty": 0.07, "frankfurt": 0.07 }
+      "priceUsd": { "tashkent": 0.07, "almaty": 0.07, "dubai": 0.07, "frankfurt": 0.07 }
     },
     {
       "id": "wasm-compute",
       "tier": "low-load",
       "label": "Low Load",
       "unit": "per GB·s compute",
-      "priceUsd": { "tashkent": 0.0001, "almaty": 0.0001, "frankfurt": 0.0001 }
+      "priceUsd": { "tashkent": 0.0001, "almaty": 0.0001, "dubai": 0.0001, "frankfurt": 0.0001 }
     },
     {
       "id": "microvm-requests",
       "tier": "high-load",
       "label": "High Load",
       "unit": "per 1M requests",
-      "priceUsd": { "tashkent": 0.15, "almaty": 0.15, "frankfurt": 0.15 }
+      "priceUsd": { "tashkent": 0.15, "almaty": 0.15, "dubai": 0.15, "frankfurt": 0.15 }
     },
     {
       "id": "microvm-compute",
       "tier": "high-load",
       "label": "High Load",
       "unit": "per GB·s compute",
-      "priceUsd": { "tashkent": 0.000025, "almaty": 0.000025, "frankfurt": 0.000025 }
+      "priceUsd": { "tashkent": 0.000025, "almaty": 0.000025, "dubai": 0.000025, "frankfurt": 0.000025 }
     },
     {
       "id": "egress",
       "tier": "high-load",
       "unit": "per GB egress",
-      "priceUsd": { "tashkent": 0.02, "almaty": 0.03, "frankfurt": 0.04 }
+      "priceUsd": { "tashkent": 0.02, "almaty": 0.03, "dubai": 0.04, "frankfurt": 0.04 }
     },
     {
       "id": "egress",
       "tier": "low-load",
       "unit": "per GB egress",
-      "priceUsd": { "tashkent": 0.02, "almaty": 0.03, "frankfurt": 0.04 }
+      "priceUsd": { "tashkent": 0.02, "almaty": 0.03, "dubai": 0.04, "frankfurt": 0.04 }
     }
   ],
   "freeTier": {

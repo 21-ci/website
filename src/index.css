@@ -5,13 +5,13 @@
 
   --color-brand-blue: #0c8ce9;
   --color-brand-green: #4ac44f;
-  --color-ink: #050607;
-  --color-ink-soft: #0d1117;
+  --color-ink: #080c14;
+  --color-ink-soft: #0f1421;
   --color-mist: #e8f1f8;
   --color-mist-dim: #b8c7d4;
 
-  --shadow-glow-blue: 0 0 40px rgba(12, 140, 233, 0.35);
-  --shadow-glow-green: 0 0 40px rgba(74, 196, 79, 0.3);
+  --shadow-glow-blue: 0 0 28px rgba(12, 140, 233, 0.2);
+  --shadow-glow-green: 0 0 28px rgba(74, 196, 79, 0.18);
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-pulse-soft: pulse-soft 3s ease-in-out infinite;
@@ -24,6 +24,31 @@
     0%, 100% { opacity: 0.5; }
     50%       { opacity: 1; }
   }
+}
+
+/* ── Rotating headline word (plain classes so they never depend on utility generation) ── */
+@keyframes word-roll-in {
+  from { opacity: 0; transform: translateY(0.5em); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes word-roll-out {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-0.5em); }
+}
+.word-roll-in  { animation: word-roll-in  0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.word-roll-out { animation: word-roll-out 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Framework orbit (ShipAnything) */
+@keyframes orbit-rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes orbit-rotate-rev {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="orbit-rotate"] { animation: none !important; }
 }
 
 /* ── Light theme overrides ──────────────────────────────────────────────── */
@@ -103,16 +128,13 @@ html[data-theme="light"] .theme-toggle:hover {
   color: #0d1117;
 }
 
-/* ── Light theme: hero gradient (darker palette for light bg) ───────────── */
+/* ── Light theme: hero gradient (richer, darker for light bg) ──────────── */
 html[data-theme="light"] .gradient-text-hero {
   background-image: linear-gradient(
-    100deg,
-    #0a7c3a 0%,
-    #127a50 22%,
-    #0a6fa0 45%,
-    #0050a0 68%,
-    #003080 88%,
-    #0a7c3a 110%
+    105deg,
+    #1a8c24 0%,
+    #0e8060 48%,
+    #0060b0 100%
   );
 }
 
@@ -223,14 +245,14 @@ body {
 }
 
 h1, h2, h3, h4 {
-  text-shadow: 0 1px 14px rgba(5, 6, 7, 0.92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
 html[data-theme="light"] h1,
 html[data-theme="light"] h2,
 html[data-theme="light"] h3,
 html[data-theme="light"] h4 {
-  text-shadow: 0 1px 8px rgba(240, 244, 248, 0.8);
+  text-shadow: none;
 }
 
 /* ── Competitor bar chart defaults (dark mode) ───────────────────────────── */
@@ -273,24 +295,14 @@ html[data-theme="light"] h4 {
 /* ── Hero gradient text ─────────────────────────────────────────────────── */
 .gradient-text-hero {
   background: linear-gradient(
-    100deg,
-    #00FF87 0%,
-    #aaffd4 22%,
-    #60EFFF 45%,
-    #38bfff 68%,
-    #0070F3 88%,
-    #00FF87 110%
+    105deg,
+    #5de46a 0%,
+    #3dd4b4 48%,
+    #38b4ff 100%
   );
-  background-size: 220% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: gradient-flow 3s linear infinite;
-}
-
-@keyframes gradient-flow {
-  0%   { background-position: 0% center; }
-  100% { background-position: 200% center; }
 }
 
 /* ── Partners marquee ───────────────────────────────────────────────────── */
@@ -320,16 +332,39 @@ html[data-theme="light"] h4 {
 .page-gradient {
   background: linear-gradient(
     180deg,
-    #050607 0%,
-    #04121f 12%,
-    #0a5fa8 30%,
-    #0c8ce9 42%,
-    #2ba98a 55%,
-    #4ac44f 68%,
-    #1d5a26 82%,
-    #06110a 94%,
-    #050607 100%
+    #080c14 0%,
+    #091524 16%,
+    #0a1830 26%,
+    #091220 38%,
+    #080c14 52%,
+    #080c14 100%
   );
+}
+
+/* ── Scroll reveal ──────────────────────────────────────────────────────── */
+.s-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.s-reveal.s-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Live dot (badge) ───────────────────────────────────────────────────── */
+@keyframes badge-ping {
+  75%, 100% { transform: scale(2); opacity: 0; }
+}
+.badge-ping {
+  animation: badge-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* ── Dark panel (consistent card surface) ───────────────────────────────── */
+.dark-panel {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -338,4 +373,5 @@ html[data-theme="light"] h4 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .s-reveal { opacity: 1; transform: none; }
 }

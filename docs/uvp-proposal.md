@@ -79,6 +79,56 @@ Replace the 3-audience sentence with the §3.1 one-liner, and move "for SMB / cl
 
 ---
 
-## 5. TL;DR for the team
+## 5. Teaching the market — for devs who know VPS but not serverless
+
+This is the Глеб persona: he can rent a Hetzner box, SSH in, run his app. He thinks in **servers**. "Serverless" is an empty word to him. Don't explain it with cloud jargon — bridge from what he already knows.
+
+### 5.1 The bridge (drop-in hero explainer copy)
+
+> **You know how a VPS runs 24/7 — even at 3 a.m. when nobody visits — and you pay for every one of those idle hours?**
+> 21 Cloud flips it. You upload just your code. It runs *only* when a real request comes in, and you're billed *only* for those milliseconds. Nothing to rent, patch, or babysit. Traffic spike at midnight? It scales to thousands of copies automatically. Quiet all day? It scales to zero and costs you $0.
+> That's serverless — and ours starts in **1 ms** and costs **~70% less** than the old serverless (AWS Lambda), because we don't ship a whole Linux VM per request.
+
+*Reasoning:* Every sentence anchors on something a VPS dev feels (idle billing, patching, 3 a.m. pages, traffic spikes). "Serverless" is introduced *after* the value, as a label for a thing he now wants — not as the pitch.
+
+### 5.2 Handle the objection head-on: "why not just a VPS?"
+
+A VPS-native dev's first reflex is *"I'll just get a $5 box."* If the site doesn't answer this, he leaves. Put an honest 3-way comparison on the page — teaching the category **and** positioning in one artifact:
+
+| | **VPS (Hetzner, DO)** | **Old serverless (Lambda)** | **21 Cloud** |
+|---|---|---|---|
+| Pay when idle | ❌ pay 24/7 | ✅ $0 | ✅ $0 |
+| Cold start | n/a (always on) | 😖 100–500 ms | ✅ **1 ms** |
+| Ops / patching | ❌ you do it | ✅ none | ✅ none |
+| Scales on spike | ❌ manual | ✅ auto | ✅ auto |
+| Cost at scale | 🙂 cheap | ❌ expensive | ✅ **~70% cheaper** |
+| Lock-in | ✅ none | ❌ high | ✅ open-source |
+
+*Reasoning:* This is the single highest-leverage asset for this persona. It converts "why not a VPS" from an unanswered doubt into a table where 21 Cloud is the only column with all ✅. It's also honest — VPS wins on "cheap at steady load," which builds trust and sets up the "low-load vs high-load tier" story you already have in pricing.
+
+**Placement:** hero → 3.1 one-liner → **§5.1 explainer** → **§5.2 compare table** → pricing calculator. Teach, then prove with their own numbers.
+
+### 5.3 The "no DevOps hire" angle (strong for SMB)
+
+For a business owner or solo dev, the sharpest benefit isn't "1 ms" — it's *"you don't need to hire a DevOps engineer."* Lead one section with the **HR saving**: no server to secure, scale, or monitor; the platform does it. Concrete, non-technical, and it reframes price from "cheaper hosting" to "a salary you don't pay."
+
+## 6. Reusing the deck's problem / solution blocks on the site
+
+The red→green solution slide is your clearest asset. Two ways to deploy it, by audience:
+
+- **Serverless-native visitors:** keep the literal red/green "old serverless → 21 Cloud" transform (Expensive → −70%, Long starts → 1 ms, Lock-in → open-source, Resource-heavy → 10–15× denser). Animate red items collapsing into green on scroll — the contrast is what makes it *felt*.
+- **VPS-native / newcomers:** use the §5.2 three-column table instead — the pure "Lambda vs us" framing means nothing to someone who never felt Lambda's pain.
+
+Ship **both**, gated by nothing more than section order: the 3-column teaches the category up top; the red/green transform lands lower as the "vs the incumbent you'll eventually compare us to" punch. The problem-list icons (already drawn in the deck) become the row icons in both.
+
+## 7. The rotating headline (shipped)
+
+Implemented: **"21 cloud is `{rotating}` for your business"** — the accent phrase crossfades through *a cheap, open-source cloud → the pay-per-use cloud → serverless, done right → an AI sandbox platform → a self-hosting solution* (translated in all 5 languages, honors `prefers-reduced-motion`).
+
+*Why it works here:* it dissolves the "audience collision" from §1 without a word-salad tagline. Each visitor catches the frame that matches their mental model — the VPS dev sees "pay-per-use / self-hosting," the AI team sees "AI sandbox," the buyer sees "cheap open-source cloud" — one at a time, each landing clean. The **stable** subline underneath ("Just bring your code… pay only while it runs, never for idle like a VPS") is the anchor so the message never fully moves. Keep the rotation to ~5 phrases and ≥2.5 s each so it reads, not flickers.
+
+*Next lever:* A/B whether the rotation lifts or hurts vs. a single fixed phrase ("the pay-per-use cloud"). Rotating headlines win on breadth but can cost clarity; measure `contact_click` (the Meta Pixel Lead event we just wired) against a static control.
+
+## 8. TL;DR for the team
 
 Глеб is right, and the fix is cheap: **we're selling with abstractions and hiding our best numbers.** Replace the insider tagline with the concrete sentence that already convinced him, pick **one** hero metric, show a deploy in motion, add a 10-second "what is this," and split the SMB message from the AI/licensing message. Strategically, the AI-sandbox and B2B2B-licensing vectors may be a faster path to revenue than SMB self-serve — because those buyers don't need the category explained.

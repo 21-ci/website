@@ -1,0 +1,30 @@
+[
+  {
+    "id": "nextjs",
+    "language": "TypeScript",
+    "label": "Next.js app",
+    "repo": "https://github.com/21-ci/examples/tree/main/nextjs",
+    "code": "// app/api/hello/route.ts\nexport async function GET() {\n  return Response.json({ hello: \"21 cloud\" });\n}\n\n// $ npx 21cloud deploy\n// → https://your-app.21cloud.uz  (live in ~40s)"
+  },
+  {
+    "id": "fastapi",
+    "language": "Python",
+    "label": "FastAPI service",
+    "repo": "https://github.com/21-ci/examples/tree/main/fastapi",
+    "code": "# main.py\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/\")\ndef read_root():\n    return {\"hello\": \"21 cloud\"}\n\n# $ 21cloud deploy\n# → scales to zero when idle, pay per request"
+  },
+  {
+    "id": "go",
+    "language": "Go",
+    "label": "Go HTTP handler",
+    "repo": "https://github.com/21-ci/examples/tree/main/go",
+    "code": "// main.go\npackage main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n)\n\nfunc main() {\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprint(w, \"hello from 21 cloud\")\n\t})\n\thttp.ListenAndServe(\":8080\", nil)\n}"
+  },
+  {
+    "id": "telegram-bot",
+    "language": "Python",
+    "label": "Telegram bot",
+    "repo": "https://github.com/21-ci/examples/tree/main/telegram-bot",
+    "code": "# bot.py — a webhook bot, no server to keep alive\nfrom aiogram import Bot, Dispatcher\n\ndp = Dispatcher()\n\n@dp.message()\nasync def echo(msg):\n    await msg.answer(msg.text)\n\n# $ 21cloud deploy --webhook\n# → wakes on each update, sleeps between them"
+  }
+]

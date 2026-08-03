@@ -4,6 +4,9 @@ declare function fbq(command: string, event: string, params?: Record<string, str
 export type CtaLocation =
   | "hero"
   | "features"
+  | "reimagined"
+  | "quickstart"
+  | "ship_anything"
   | "competitors"
   | "pricing"
   | "open_source"

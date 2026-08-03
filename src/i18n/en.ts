@@ -8,26 +8,33 @@ export const en = {
     bookCall: "book a call",
   },
   hero: {
-    titleStart: "21 cloud - ",
-    titleAccent: "simple and cheap cloud solutions in Central Asia",
+    titlePrefix: "21 cloud is",
+    rotatingPhrases: [
+      "a cheap, open-source cloud",
+      "the pay-per-use cloud",
+      "serverless, done right",
+      "an AI sandbox platform",
+      "a self-hosting solution",
+    ],
+    titleSuffix: "for your business",
     subtitle: "Just bring your code and we'll deploy it for you. You pay only while it's running, never for idle time like with a VPS.",
     features: [
       {
-        lead: "Cut cloud hosting costs by up to 70%",
-        text: " with zero idle tax — billed only for real execution time, nothing when idle.",
+        lead: "Push your code and fly",
+        text: ": connect your repo — we build, deploy and run it. No servers to rent, configure or babysit.",
       },
       {
-        lead: "Sub-10ms latency and strict data sovereignty",
-        text: ": servers in Tashkent, Almaty, and Frankfurt. Be faster than your competitors and compliant by default - two ducks with one shot",
+        lead: "Pay only when it's used",
+        text: ": billed for real execution time down to the millisecond. Idle costs you nothing — unlike a VPS you rent 24/7.",
       },
       {
-        lead: "Open-source, zero lock-in *",
-        text: ": feel free run the same cloud stack on your own hardware. We support opensource projects - because we're ourselves opensource-first",
+        lead: "Up to 70% cheaper",
+        text: ": the same pay-as-you-go model as AWS Lambda, at a fraction of the price — with 1 ms cold starts.",
       },
     ],
     ctaPrimary: "book a call",
     ctaSecondary: "GitHub",
-    footnote: "* Looking for the catch? There isn't one. We just believe in open-source. Premium support and SLAs are available for enterprise clients.",
+    footnote: "No credit card to start. Premium support and SLAs available for enterprise clients.",
   },
   pricing: {
     title: "pricing",
@@ -114,6 +121,7 @@ export const en = {
   regions: {
     tashkent: "Tashkent",
     almaty: "Almaty",
+    dubai: "Dubai",
     frankfurt: "Frankfurt",
   },
   compare: {
@@ -127,38 +135,78 @@ export const en = {
     local: "local",
   },
   features: {
-    title: "why 21 cloud?",
-    subtitle: "Write or migrate a function - and we handle servers, scaling, uptime and optimizations",
+    title: "and a few more things you'll like",
+    subtitle: "Beyond speed and price — the details that make day-to-day nicer.",
     cards: [
       {
         title: "one account - unlimited services",
-        body: "You can A/B test your hypothesises, make your ideas come true - no need to worry about servers scaling, load balancing and other stuff.",
-      },
-      {
-        title: "easy to calculate project spending",
-        body: "Why spend money on renting servers 24/7 or guess on spikes? Spend money only when clients use your app and generate you revenue, saving money to deliver a better product.",
-      },
-      {
-        title: "5-10ms cold starts",
-        body: "AWS Lambda containers can start for 100ms and code executes for 2-5ms - that's pure robbery! Being with 21 cloud shows that you care about your client time, and your wallet.",
+        body: "Run every app, API and cron job under one login and one bill. Spin up a new service in seconds to A/B test an idea.",
       },
       {
         title: "data stays in your region",
-        body: "Servers in Tashkent, Almaty, and Frankfurt: stay compliant and be closer to your customers.",
-      },
-      {
-        title: "open source, zero lock-in",
-        body: "Run the exact same software on your own hardware for free. Cancel anytime - your code and data go with you.",
+        body: "Servers in Tashkent, Almaty, and Frankfurt: stay compliant with local data laws and be closer to your customers.",
       },
       {
         title: "works with your existing code",
-        body: "Make minimal changes (like adding a connector to your framework) and it just works! If you will have any struggles - feel free to contact us, we'll help you migrate - remember, there's no cloud vendor lock-in!",
-      },
-      {
-        title: "smaller infra team needed",
-        body: "No infra team needed, one developer can ship and operate a production service - saves money on hiring personnel.",
+        body: "Make minimal changes (like adding a connector to your framework) and it just works. Stuck? We'll help you migrate — there's no vendor lock-in.",
       },
     ],
+  },
+  whatIsServerless: {
+    label: "what is serverless?",
+    title: "servers, without the servers",
+    intro: "You know the VPS way: rent a machine, keep it running 24/7, patch it, scale it, and pay whether or not anyone visits. Serverless flips that — you upload just your code and the platform runs it on demand, only when a request arrives. Nothing to manage. Here's what that changes:",
+    cards: [
+      {
+        title: "ship faster",
+        body: "Skip the infra plumbing — go from a git push to a live URL in seconds. No provisioning, no Dockerfiles, no CI to wire up. Test an idea the same day you have it.",
+      },
+      {
+        title: "no DevOps to hire",
+        body: "No servers to secure, patch or monitor at 3 a.m. One developer can ship and run a production service — a whole ops salary you don't pay.",
+      },
+      {
+        title: "scales itself",
+        body: "No traffic? It scales to zero and costs nothing. Sudden spike? It spins up thousands of copies automatically — no load balancers, no capacity planning.",
+      },
+    ],
+  },
+  reimagined: {
+    label: "serverless, reimagined",
+    title: "everything wrong with serverless — fixed, and even more!",
+    subtitle: "We keep the pay-per-use model teams love, and remove the tax that made them flee back to servers.",
+    problemsTitle: "old serverless",
+    solutionsTitle: "21 cloud",
+    rows: [
+      { problem: "Expensive as you grow", solution: "Auto-optimizing - go cheaper with containers on high load" },
+      { problem: "Long cold starts (100–500 ms)", solution: "1 ms for most applications" },
+      { problem: "Vendor lock-in", solution: "Open-source-first — run it anywhere" },
+      { problem: "Resource-heavy", solution: "5–15× denser than current software" },
+      { problem: "Limited framework support", solution: "Open framework ecosystem, tuned for the edge" },
+    ],
+    bonusTitle: "and even more",
+    bonus: [
+      "Easy A/B interface & functionality testing",
+      "In your region — Tashkent, Almaty, Dubai, Frankfurt (and others on request!)",
+      "We're batteries included - use frameworks for your business cases, developed by us",
+    ],
+  },
+  trust: {
+    eyebrow: "Trusted by teams building on 21 Cloud",
+    regions: "Powering products across Uzbekistan · Kazakhstan · UAE · Germany",
+    placeholder: "Early-access partner logos coming soon",
+  },
+  quickStart: {
+    label: "quickstart",
+    title: "in production in 2 minutes",
+    subtitle: "Pick your stack, copy the snippet, push. That's the whole deploy.",
+    viewRepo: "View repo",
+  },
+  shipAnything: {
+    label: "any stack",
+    title: "ship anything you already write",
+    subtitle: "Your language, your framework — 21 Cloud runs it unchanged.",
+    note: "Don't see yours? New runtimes ship every month — just ask.",
   },
   calc: {
     title: "estimate your bill",

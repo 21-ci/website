@@ -62,17 +62,6 @@ export function Navbar() {
             )}
           </button>
           <LocaleSelector />
-          <ButtonLink
-            href={telegramUrl(BOOK_CALL_URL, "cta_navbar")}
-            target="_blank"
-            rel="noreferrer"
-            variant="primary"
-            className="hidden md:inline-flex"
-            onClick={() => { trackCta("navbar", "book_call"); trackContact("navbar_book_call"); }}
-          >
-            {dict.nav.bookCall}
-          </ButtonLink>
-
           {/* mobile burger */}
           <button
             className={`flex size-10 items-center justify-center rounded-full border md:hidden ${L ? "border-gray-300 text-gray-700" : "border-white/20 text-white"}`}

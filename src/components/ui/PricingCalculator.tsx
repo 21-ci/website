@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useId } from "react";
+import { useState, useMemo, useCallback, useEffect, useId } from "react";
 import { useLocale } from "../../context/LocaleContext";
 import { useTheme } from "../../context/ThemeContext";
 import {
@@ -163,25 +163,65 @@ function Toggle({
   );
 }
 
+// ─── Parse initial state from URL params ─────────────────────────────────────
+function parseUrlParams(): { reqSlider?: number; memMb?: number; execMs?: number; region?: string } {
+  const p = new URLSearchParams(window.location.search);
+  const out: { reqSlider?: number; memMb?: number; execMs?: number; region?: string } = {};
+  const req = Number(p.get("req"));
+  if (req > 0) out.reqSlider = requestsToSlider(req);
+  const mem = Number(p.get("mem"));
+  if (mem > 0) out.memMb = mem;
+  const exec = Number(p.get("exec"));
+  if (exec > 0) out.execMs = exec;
+  const r = p.get("region");
+  if (r) out.region = r;
+  return out;
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
 export function PricingCalculator() {
   const uid = useId();
-  const { dict, region, price } = useLocale();
+  const { dict, region, price, setRegion } = useLocale();
   const { theme } = useTheme();
   const L = theme === "light";
 
   const [wasmEnabled, setWasmEnabled] = useState(true);
   const [microvmSwitchEnabled, setMicrovmSwitchEnabled] = useState(true);
 
+  const initParams = useMemo(() => parseUrlParams(), []);
+
   const [services, setServices] = useState<ServiceItem[]>([
     {
       id: `${uid}-0`,
       name: "Your app",
-      reqSlider: requestsToSlider(12_000_000),
-      memMb: DEFAULT_MEM_MB,
-      execMs: DEFAULT_EXEC_MS,
+      reqSlider: initParams.reqSlider ?? requestsToSlider(12_000_000),
+      memMb: initParams.memMb ?? DEFAULT_MEM_MB,
+      execMs: initParams.execMs ?? DEFAULT_EXEC_MS,
     },
   ]);
+
+  // Apply region from URL on mount
+  useEffect(() => {
+    if (initParams.region) {
+      const validRegions: RegionId[] = pricingConfig.regions.map((r) => r.id);
+      if (validRegions.includes(initParams.region as RegionId)) {
+        setRegion(initParams.region as RegionId);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sync calculator state back to URL (replaceState, no history entry)
+  useEffect(() => {
+    const svc = services[0];
+    const p = new URLSearchParams(window.location.search);
+    p.set("req", String(sliderToRequests(svc.reqSlider)));
+    p.set("mem", String(svc.memMb));
+    p.set("exec", String(svc.execMs));
+    p.set("region", region);
+    const newUrl = `${window.location.pathname}?${p.toString()}${window.location.hash}`;
+    window.history.replaceState(null, "", newUrl);
+  }, [services, region]);
 
   const addService = useCallback(() => {
     setServices((prev) => [

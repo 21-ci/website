@@ -9,26 +9,33 @@ export const de: Dict = {
     bookCall: "Gespräch buchen",
   },
   hero: {
-    titleStart: "21 cloud — ",
-    titleAccent: "einfache und günstige Cloud-Lösungen in Zentralasien",
+    titlePrefix: "21 cloud ist",
+    rotatingPhrases: [
+      "eine günstige, quelloffene Cloud",
+      "die Pay-per-Use-Cloud",
+      "Serverless richtig gemacht",
+      "eine AI-Sandbox-Plattform",
+      "eine Self-Hosting-Lösung",
+    ],
+    titleSuffix: "für Ihr Unternehmen",
     subtitle: "Code hochladen — wir deployen ihn selbst. Du zahlst nur, wenn er läuft — nicht wie bei VPS, wo du für Leerlauf zahlst.",
     features: [
       {
-        lead: "Cloud-Kosten um bis zu 70% senken",
-        text: " ohne Leerlauf-Steuer — nur für echte Ausführungszeit abgerechnet, nichts im Leerlauf.",
+        lead: "Code hochladen und abheben",
+        text: ": Repo verbinden — wir bauen, deployen und betreiben es. Keine Server zum Mieten, Konfigurieren oder Babysitten.",
       },
       {
-        lead: "Sub-10ms-Latenz und strikte Datensouveränität",
-        text: ": Server in Taschkent, Almaty und Frankfurt. Schneller als die Konkurrenz und standardmäßig compliant — zwei Fliegen, eine Klappe",
+        lead: "Nur zahlen, wenn es genutzt wird",
+        text: ": abgerechnet nach echter Ausführungszeit auf die Millisekunde genau. Leerlauf kostet nichts — anders als ein VPS, den du 24/7 mietest.",
       },
       {
-        lead: "Open-Source, kein Lock-in *",
-        text: ": denselben Cloud-Stack auf eigener Hardware betreiben. Wir unterstützen Open-Source-Projekte — weil wir selbst Open-Source-first sind",
+        lead: "Bis zu 70% günstiger",
+        text: ": dasselbe Pay-as-you-go-Modell wie AWS Lambda, zu einem Bruchteil des Preises — mit 1 ms Kaltstart.",
       },
     ],
     ctaPrimary: "Gespräch buchen",
     ctaSecondary: "GitHub",
-    footnote: "* dachtest du, da ist ein Haken? Nein — wir wollten nur erwähnen: Sicherheits-Patches, Abrechnung und Support sind per Lizenz verfügbar. Schreib uns, wenn du Interesse hast",
+    footnote: "Keine Kreditkarte zum Start. Premium-Support und SLAs für Enterprise-Kunden verfügbar.",
   },
   pricing: {
     title: "Preise",
@@ -115,41 +122,82 @@ export const de: Dict = {
   regions: {
     tashkent: "Taschkent",
     almaty: "Almaty",
+    dubai: "Dubai",
     frankfurt: "Frankfurt",
   },
   features: {
-    title: "warum 21 cloud?",
-    subtitle: "Schreib oder migriere eine Funktion — wir übernehmen Server, Skalierung, Uptime und Optimierungen",
+    title: "und ein paar Dinge mehr, die dir gefallen",
+    subtitle: "Über Tempo und Preis hinaus — die Details, die den Alltag angenehmer machen.",
     cards: [
       {
         title: "eine Rechnung, beliebig viele Dienste",
-        body: "10 Microservices, eine API, Cron-Jobs und Webhooks - ein Account. Keine VPS-Instanzen, die du mieten, patchen oder nachts neu starten musst.",
-      },
-      {
-        title: "null Kosten im Leerlauf",
-        body: "Ein VPS kostet $30/Monat bei jeder Last - 1 Anfrage oder 1 Million. 21 Cloud berechnet nichts nachts, am Wochenende oder zwischen Spitzen.",
-      },
-      {
-        title: "Cold Starts unter 10 ms",
-        body: "Funktionen starten in unter 10 ms. Keine Containerstartverzögerungen - sofortige Antworten für deine Nutzer.",
+        body: "Alle Apps, APIs und Cron-Jobs unter einem Login und einer Rechnung. Neuer Dienst in Sekunden - praktisch für A/B-Tests.",
       },
       {
         title: "Daten bleiben in deiner Region",
-        body: "Server in Taschkent, Almaty und Frankfurt. Lokale Datenschutzgesetze einhalten ohne zusätzliche Konfiguration.",
-      },
-      {
-        title: "Open Source, kein Lock-in",
-        body: "Dieselbe Software kostenlos auf deiner eigenen Hardware. Kündige jederzeit - Code und Daten gehören dir.",
+        body: "Server in Taschkent, Almaty und Frankfurt: lokale Datenschutzgesetze einhalten und näher an deinen Kunden sein.",
       },
       {
         title: "funktioniert mit bestehendem Code",
-        body: "Keine Sicherheitskonfigurationen oder Umschreibungen nötig. Minimale Änderungen - Deploy in Minuten.",
-      },
-      {
-        title: "kleineres Infra-Team nötig",
-        body: "Kein dediziertes Infra-Team nötig — ein Entwickler kann einen Production-Service deployen und betreiben. Spart Personalkosten.",
+        body: "Minimale Änderungen (z. B. ein Konnektor für dein Framework) - und es läuft. Probleme? Wir helfen bei der Migration - kein Vendor-Lock-in.",
       },
     ],
+  },
+  whatIsServerless: {
+    label: "was ist serverless?",
+    title: "Server, ohne Server",
+    intro: "Du kennst den VPS-Weg: eine Maschine mieten, 24/7 laufen lassen, patchen, skalieren und zahlen, ob jemand vorbeikommt oder nicht. Serverless dreht das um — du lädst nur deinen Code hoch, und die Plattform führt ihn bei Bedarf aus, nur wenn eine Anfrage kommt. Nichts zu verwalten. Das ändert Folgendes:",
+    cards: [
+      {
+        title: "schneller ausliefern",
+        body: "Kein Infra-Gebastel — von git push zur Live-URL in Sekunden. Kein Provisioning, keine Dockerfiles, kein CI-Setup. Teste eine Idee noch am selben Tag.",
+      },
+      {
+        title: "kein DevOps nötig",
+        body: "Keine Server, die du um 3 Uhr nachts absichern, patchen oder überwachen musst. Ein Entwickler betreibt einen Production-Service — ein ganzes Gehalt, das du sparst.",
+      },
+      {
+        title: "skaliert von selbst",
+        body: "Kein Traffic? Skaliert auf null und kostet nichts. Plötzlicher Ansturm? Startet automatisch Tausende Kopien — ohne Load-Balancer, ohne Kapazitätsplanung.",
+      },
+    ],
+  },
+  reimagined: {
+    label: "Serverless, neu gedacht",
+    title: "alles, was an Serverless kaputt war — behoben, und noch mehr!",
+    subtitle: "Wir behalten das Pay-per-Use-Modell, das Teams lieben, und entfernen die Kosten, die sie zurück zu Servern trieben.",
+    problemsTitle: "altes Serverless",
+    solutionsTitle: "21 cloud",
+    rows: [
+      { problem: "Teuer beim Wachsen", solution: "Selbstoptimierend — bei hoher Last günstiger mit Containern" },
+      { problem: "Lange Kaltstarts (100–500 ms)", solution: "1 ms für die meisten Anwendungen" },
+      { problem: "Anbieter-Lock-in", solution: "Open-Source-first — überall lauffähig" },
+      { problem: "Ressourcenhungrig", solution: "5–15× dichter als aktuelle Software" },
+      { problem: "Begrenzte Framework-Unterstützung", solution: "Offenes Framework-Ökosystem, für die Edge optimiert" },
+    ],
+    bonusTitle: "und noch mehr",
+    bonus: [
+      "Einfaches A/B-Testing von Interface und Funktionalität",
+      "In deiner Region — Taschkent, Almaty, Dubai, Frankfurt (weitere auf Anfrage!)",
+      "Alles inklusive — nutze von uns entwickelte Frameworks für deine Business-Cases",
+    ],
+  },
+  trust: {
+    eyebrow: "Teams, die auf 21 Cloud bauen, vertrauen uns",
+    regions: "Produkte laufen in Usbekistan · Kasachstan · VAE · Deutschland",
+    placeholder: "Partner-Logos des Early Access folgen in Kürze",
+  },
+  quickStart: {
+    label: "schnellstart",
+    title: "in 2 Minuten in Produktion",
+    subtitle: "Stack wählen, Snippet kopieren, pushen. Das ist das ganze Deployment.",
+    viewRepo: "Repository öffnen",
+  },
+  shipAnything: {
+    label: "jeder Stack",
+    title: "deploye, was du ohnehin schreibst",
+    subtitle: "Deine Sprache, dein Framework — 21 Cloud führt es unverändert aus.",
+    note: "Deins fehlt? Neue Runtimes kommen jeden Monat — frag einfach nach.",
   },
   calc: {
     title: "Kosten schätzen",

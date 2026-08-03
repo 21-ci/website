@@ -9,26 +9,33 @@ export const uz: Dict = {
     bookCall: "suhbat belgilash",
   },
   hero: {
-    titleStart: "21 cloud - ",
-    titleAccent: "Markaziy Osiyoda oddiy va arzon bulutli yechimlar",
+    titlePrefix: "21 cloud —",
+    rotatingPhrases: [
+      "arzon, ochiq kodli bulut",
+      "foydalanganingiz uchun to'lov buluti",
+      "to'g'ri ishlangan serverless",
+      "AI-sandbox platformasi",
+      "o'z serveringizda joylashtirish yechimi",
+    ],
+    titleSuffix: "biznesingiz uchun",
     subtitle: "Shunchaki kodingizni keltiring va biz uni siz uchun joylashtiramiz. Siz faqat u ishlab turganda to'laysiz, VPS kabi bo'sh turgan vaqt uchun emas.",
     features: [
       {
-        lead: "Bulutli xosting xarajatlarini 70% gacha kamaytiring",
-        text: " bo'sh vaqt uchun soliqlarsiz — faqat haqiqiy ishlash vaqti uchun to'laysiz, bo'sh turganda hech narsa.",
+        lead: "Kodni yukla va uch",
+        text: ": repozitoriyni ulang — biz yig'amiz, deploy qilamiz va ishga tushiramiz. Ijaraga olib, sozlab, parvarish qiladigan serverlar yo'q.",
       },
       {
-        lead: "10ms dan kam kechikish va ma'lumotlar ustidan qat'iy suverenitet",
-        text: ": serverlar Toshkent, Olmaota va Frankfurtda. Raqobatchilaringizdan tezroq bo'ling va qoidalarga mos keling - bir o'q bilan ikki quyon",
+        lead: "Faqat foydalanilganda to'lang",
+        text: ": haqiqiy ishlash vaqti millisekundgacha aniqlik bilan hisoblanadi. Bo'sh turish hech narsa turmaydi — 24/7 ijaraga olingan VPS'dan farqli o'laroq.",
       },
       {
-        lead: "Ochiq kodli, cheklovlarsiz (zero lock-in) *",
-        text: ": xuddi shu bulut stekini o'z uskunangizda ishga tushiring. Biz ochiq kodli loyihalarni qo'llab-quvvatlaymiz - chunki biz o'zimiz ham avvalo ochiq kodlimiz",
+        lead: "70% gacha arzon",
+        text: ": AWS Lambda kabi foydalanganingiz uchun to'lov modeli, lekin ancha arzon — va 1 ms sovuq start bilan.",
       },
     ],
     ctaPrimary: "suhbat belgilash",
     ctaSecondary: "GitHub",
-    footnote: "* Hiyla qidiryapsizmi? U yo'q. Biz shunchaki ochiq kodli dasturlarga ishonamiz. Korporativ mijozlar uchun premium qo'llab-quvvatlash va SLA mavjud.",
+    footnote: "Boshlash uchun karta kerak emas. Korporativ mijozlar uchun premium qo'llab-quvvatlash va SLA mavjud.",
   },
   pricing: {
     title: "narxlar",
@@ -115,6 +122,7 @@ export const uz: Dict = {
   regions: {
     tashkent: "Toshkent",
     almaty: "Olmaota",
+    dubai: "Dubay",
     frankfurt: "Frankfurt",
   },
   compare: {
@@ -128,38 +136,78 @@ export const uz: Dict = {
     local: "mahalliy",
   },
   features: {
-    title: "nega 21 cloud?",
-    subtitle: "Funksiya yozing yoki ko'chiring - serverlar, masshtablash, ishlash vaqti va optimallashtirishni biz o'z zimmamizga olamiz",
+    title: "va yana bir nechta yoqadigan narsa",
+    subtitle: "Tezlik va narxdan tashqari — kundalik ishni yoqimliroq qiladigan tafsilotlar.",
     cards: [
       {
         title: "bitta hisob - cheksiz xizmatlar",
-        body: "Siz gipotezalaringizni A/B sinovidan o'tkazishingiz, g'oyalaringizni amalga oshirishingiz mumkin - serverlarni masshtablash, yuklamani taqsimlash va boshqa narsalar haqida tashvishlanishga hojat yo'q.",
-      },
-      {
-        title: "loyiha xarajatlarini hisoblash oson",
-        body: "Nima uchun serverlarni 24/7 ijaraga olish uchun pul sarflash kerak yoki yuklama ortishini taxmin qilish kerak? Mijozlar ilovangizdan foydalanganda va daromad keltirgandagina pul sarflang, yaxshiroq mahsulot yaratish uchun pulingizni tejang.",
-      },
-      {
-        title: "5-10ms sovuq ishga tushirish",
-        body: "AWS Lambda konteynerlari 100ms gacha ishga tushishi va kod 2-5ms davomida bajarilishi mumkin - bu qip-qizil talonchilik! 21 cloud bilan bo'lish - mijozingizning vaqtini va o'z hamyoningizni qadrlashingizni ko'rsatadi.",
+        body: "Barcha ilovalar, API va cron-vazifalar bitta login va bitta hisob ostida. Yangi xizmat soniyalarda ishga tushadi - A/B sinov uchun qulay.",
       },
       {
         title: "ma'lumotlar sizning hududingizda qoladi",
-        body: "Toshkent, Olmaota va Frankfurtda serverlar: qoidalarga mos keling va mijozlaringizga yaqinroq bo'ling.",
-      },
-      {
-        title: "ochiq kodli, cheklovlarsiz (zero lock-in)",
-        body: "Xuddi shu dasturni o'z uskunangizda bepul ishlating. Istalgan vaqtda bekor qiling - kodingiz va ma'lumotlaringiz o'zingizda qoladi.",
+        body: "Toshkent, Olmaota va Frankfurtda serverlar: mahalliy ma'lumot qonunlariga rioya qiling va mijozlaringizga yaqinroq bo'ling.",
       },
       {
         title: "mavjud kodingiz bilan ishlaydi",
-        body: "Minimal o'zgarishlar qiling (masalan, freymvorkingizga ulagich qo'shish) va u shunchaki ishlaydi! Agar qandaydir qiyinchiliklarga duch kelsangiz - biz bilan bog'laning, ko'chishga yordam beramiz - yodda tuting, bulutli provayderga qaramlik yo'q!",
-      },
-      {
-        title: "kichikroq infratuzilma jamoasi kerak",
-        body: "Infratuzilma jamoasi kerak emas, bitta dasturchi ishlab chiqarish xizmatini ishga tushirishi va boshqarishi mumkin - bu xodimlarni yollash xarajatlarini tejaydi.",
+        body: "Minimal o'zgarishlar (masalan, freymvorkingizga ulagich) - va hammasi ishlaydi. Qiyinchilik bo'lsa - ko'chishga yordam beramiz, hech qanday vendorga qaramlik yo'q.",
       },
     ],
+  },
+  whatIsServerless: {
+    label: "serverless nima?",
+    title: "serversiz serverlar",
+    intro: "VPS'ni bilasiz: mashina ijaraga olasiz, uni 24/7 yoqib turasiz, yangilaysiz, masshtablaysiz va tashrif bor-yo'qligidan qat'i nazar to'laysiz. Serverless buni ag'daradi — siz faqat kodni yuklaysiz, platforma esa uni talab bo'yicha, faqat so'rov kelganda ishga tushiradi. Boshqaradigan narsa yo'q. Mana bu nimani o'zgartiradi:",
+    cards: [
+      {
+        title: "tezroq chiqaring",
+        body: "Infratuzilma bilan ovora bo'lmang — git push'dan ishlaydigan URL'gacha soniyalarda. Provisioning, Dockerfile, CI sozlash yo'q. G'oyani o'sha kuni sinab ko'ring.",
+      },
+      {
+        title: "DevOps yollash shart emas",
+        body: "Tunda soat 3 da himoya qilinadigan, patch qilinadigan serverlar yo'q. Bitta dasturchi ishlab chiqarish xizmatini yuritadi — bu siz to'lamaydigan butun maosh.",
+      },
+      {
+        title: "o'zi masshtablanadi",
+        body: "Trafik yo'qmi? Nolgacha masshtablanadi va hech narsa turmaydi. To'satdan ko'payishmi? Avtomatik ravishda minglab nusxa ochadi — balanser va quvvat rejalashtirishsiz.",
+      },
+    ],
+  },
+  reimagined: {
+    label: "serverless, qayta o'ylangan",
+    title: "serverless'dagi barcha muammolar — hal qilindi, va yana ko'proq!",
+    subtitle: "Jamoalar yoqtirgan «foydalanganingiz uchun to'lov» modelini saqlaymiz va ularni serverlarga qaytishga majbur qilgan «soliq»ni olib tashlaymiz.",
+    problemsTitle: "eski serverless",
+    solutionsTitle: "21 cloud",
+    rows: [
+      { problem: "O'sish bilan qimmatlashadi", solution: "Avto-optimizatsiya — yuqori yukda konteynerlar bilan arzonroq" },
+      { problem: "Uzoq sovuq start (100–500 ms)", solution: "Ko'p ilovalar uchun 1 ms" },
+      { problem: "Vendorga bog'lanish", solution: "Ochiq kodli — istalgan joyda ishlating" },
+      { problem: "Resurs talab qiladi", solution: "Hozirgi dasturdan 5–15× zichroq" },
+      { problem: "Cheklangan framework qo'llab-quvvatlashi", solution: "Ochiq framework ekotizimi, edge uchun moslangan" },
+    ],
+    bonusTitle: "va yana ko'proq",
+    bonus: [
+      "Interfeys va funksionallikni qulay A/B sinash",
+      "Sizning hududingizda — Toshkent, Olmaota, Dubay, Frankfurt (va so'rov bo'yicha boshqalar!)",
+      "Hammasi jamlangan — biz ishlab chiqqan freymvorklardan biznes vazifalaringiz uchun foydalaning",
+    ],
+  },
+  trust: {
+    eyebrow: "21 Cloud'da quruvchi jamoalar bizga ishonadi",
+    regions: "Mahsulotlar O'zbekiston · Qozog'iston · BAA · Germaniyada ishlaydi",
+    placeholder: "Erta kirish hamkorlari logotiplari tez orada",
+  },
+  quickStart: {
+    label: "tez boshlash",
+    title: "2 daqiqada ishlab chiqarishda",
+    subtitle: "Stekni tanlang, snippetni nusxalang, push qiling. Butun deploy shu.",
+    viewRepo: "Repozitoriyni ochish",
+  },
+  shipAnything: {
+    label: "istalgan stek",
+    title: "allaqachon yozayotganingizni ishga tushiring",
+    subtitle: "Tilingiz, freymvorkingiz — 21 Cloud uni o'zgarishsiz ishga tushiradi.",
+    note: "O'zingiznikini topmadingizmi? Yangi rantaymlar har oy chiqadi — bizga yozing.",
   },
   calc: {
     title: "hisob-kitobingizni baholang",

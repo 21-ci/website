@@ -7,15 +7,17 @@ import { trackCta } from "../../lib/analytics";
 import { WorkerCLI } from "../ui/WorkerCLI";
 import { useTheme } from "../../context/ThemeContext";
 import logoInfra from "../../assets/logos/logo-infra.svg";
+import { useReveal } from "../../hooks/useReveal";
 
 export function OpenSource() {
   const { dict } = useLocale();
   const { theme } = useTheme();
   const isLight = theme === "light";
   const os = dict.openSource;
+  const ref = useReveal<HTMLElement>();
 
   return (
-    <section id="open-source" className="scroll-mt-24 py-20 sm:py-28">
+    <section ref={ref} id="open-source" className="s-reveal scroll-mt-24 py-20 sm:py-28">
       <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
         <div>
           <img

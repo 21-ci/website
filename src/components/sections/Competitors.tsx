@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Container } from "../ui/Container";
 import { SectionHeading } from "../ui/SectionHeading";
-import { LanguageGrid } from "../ui/LanguageGrid";
 import { CtaBanner } from "../ui/CtaBanner";
 import { useLocale } from "../../context/LocaleContext";
 import { useTheme } from "../../context/ThemeContext";
 import { trackCta, trackContact, telegramUrl } from "../../lib/analytics";
 import { BOOK_CALL_URL } from "../../content/links";
 import type { RegionId } from "../../content/pricing";
+import { useReveal } from "../../hooks/useReveal";
 
 type PingRegion = RegionId;
 
@@ -29,9 +29,10 @@ const COMPETITORS: Competitor[] = [
     pingByRegion: {
       tashkent: "3 – 8 ms",
       almaty:   "4 – 10 ms",
+      dubai:    "3 – 8 ms",
       frankfurt: "3 – 8 ms",
     },
-    localRegions: ["tashkent", "almaty", "frankfurt"],
+    localRegions: ["tashkent", "almaty", "dubai", "frankfurt"],
     languages: "JS · TS · Python · Go · Rust · WASM",
     requests1M: "$0.18",
   },
@@ -41,6 +42,7 @@ const COMPETITORS: Competitor[] = [
     pingByRegion: {
       tashkent: "50 – 90 ms",
       almaty:   "45 – 80 ms",
+      dubai:    "40 – 70 ms",
       frankfurt: "30 – 55 ms",
     },
     languages: "JS · Python · Go · Java · .NET · R",
@@ -52,6 +54,7 @@ const COMPETITORS: Competitor[] = [
     pingByRegion: {
       tashkent: "30 – 50 ms",
       almaty:   "35 – 55 ms",
+      dubai:    "10 – 25 ms",
       frankfurt: "5 – 15 ms",
     },
     languages: "JS · TS · WASM only",
@@ -63,6 +66,7 @@ const COMPETITORS: Competitor[] = [
     pingByRegion: {
       tashkent: "80 – 130 ms",
       almaty:   "90 – 140 ms",
+      dubai:    "15 – 35 ms",
       frankfurt: "15 – 30 ms",
     },
     languages: "15+ runtimes",
@@ -74,6 +78,7 @@ const COMPETITORS: Competitor[] = [
     pingByRegion: {
       tashkent: "80 – 150 ms",
       almaty:   "90 – 160 ms",
+      dubai:    "20 – 45 ms",
       frankfurt: "10 – 25 ms",
     },
     languages: "JS · TS · Python · Ruby · Go · Rust",
@@ -94,6 +99,7 @@ export function Competitors() {
   const { theme } = useTheme();
   const L = theme === "light";
   const c = dict.compare;
+  const ref = useReveal<HTMLElement>();
 
   const [pingRegion, setPingRegion] = useState<PingRegion>(localeRegion);
   const [activeCol, setActiveCol] = useState<ColKey | null>(null);
@@ -118,7 +124,7 @@ export function Competitors() {
   }
 
   return (
-    <section id="compare" className="scroll-mt-24 pt-8 pb-20 sm:pb-28">
+    <section ref={ref} id="compare" className="s-reveal scroll-mt-24 pt-8 pb-20 sm:pb-28">
       <Container>
         <SectionHeading>{c.title}</SectionHeading>
 
@@ -238,8 +244,6 @@ export function Competitors() {
             </tbody>
           </table>
         </div>
-
-        <LanguageGrid />
 
         <CtaBanner
           headline="Convinced? Let's migrate you."

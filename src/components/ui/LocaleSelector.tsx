@@ -63,22 +63,10 @@ export function LocaleSelector() {
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="locale-trigger flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-sm text-white/85 transition-colors hover:border-white/30 hover:bg-white/10"
+        className="locale-trigger flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-white/85 transition-colors hover:border-white/30 hover:bg-white/10"
       >
-        <span className="text-base leading-none">{activeCountry.flag}</span>
-        <span className="uppercase">{locale.language}</span>
-        <span className="text-white/40">·</span>
-        <span>{CURRENCIES[locale.currency].code}</span>
-        <svg
-          viewBox="0 0 16 16"
-          className={`size-3.5 text-white/50 transition-transform ${open ? "rotate-180" : ""}`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          aria-hidden
-        >
-          <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <span className="text-sm leading-none">{activeCountry.flag}</span>
+        <span className="font-medium uppercase tracking-wide">{locale.language}</span>
       </button>
 
       {open && (

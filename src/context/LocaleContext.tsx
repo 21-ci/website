@@ -188,7 +188,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = state.language;
     // Sync language into URL path as /:lang/ (skip for /legal/* pages)
     if (!window.location.pathname.startsWith("/legal")) {
-      window.history.replaceState(null, "", `/${state.language}/`);
+      window.history.replaceState(null, "", `/${state.language}/${window.location.search}${window.location.hash}`);
     }
     // Update canonical + hreflang links dynamically
     updateSEOHead(state.language);

@@ -2,26 +2,27 @@ import { Container } from "../ui/Container";
 import { ButtonLink } from "../ui/Button";
 import { FeatureItem } from "../ui/FeatureItem";
 import { HeroCLI } from "../ui/HeroCLI";
+import { RotatingWord } from "../ui/RotatingWord";
 import { useLocale } from "../../context/LocaleContext";
 import { useTheme } from "../../context/ThemeContext";
 import { BOOK_CALL_URL, GITHUB_URL } from "../../content/links";
 import { trackCta, trackContact, telegramUrl } from "../../lib/analytics";
 
-// One icon per hero feature bullet (5 total after merge).
+// One icon per hero feature bullet: push code · pay-per-use · price.
 const FEATURE_ICONS = [
-  // Speed - bolt
+  // Push your code and fly - upload / rocket-up arrow
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="size-5">
-    <path d="M11 2L4 11h5l-1 7 8-10h-5l1-6z" />
+    <path d="M10 16V5M6 9l4-4 4 4" />
+    <path d="M4 17h12" />
+  </svg>,
+  // Pay only when used - moon (zero cost when idle)
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="size-5">
+    <path d="M17 11.5A7 7 0 1 1 8.5 3a5.5 5.5 0 0 0 8.5 8.5z" />
   </svg>,
   // Price - tag
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="size-5">
     <path d="M3 8.5V4.5a1 1 0 011-1h4a1 1 0 01.7.3l7 7a1 1 0 010 1.4l-4 4a1 1 0 01-1.4 0l-7-7A1 1 0 013 8.5z" />
     <circle cx="6.5" cy="7.5" r="1" fill="currentColor" stroke="none" />
-  </svg>,
-  // Location - map pin
-  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="size-5">
-    <path d="M10 2a5 5 0 00-5 5c0 4.5 5 11 5 11s5-6.5 5-11a5 5 0 00-5-5z" />
-    <circle cx="10" cy="7" r="1.75" />
   </svg>,
 ];
 
@@ -32,22 +33,27 @@ export function Hero() {
   const hero = dict.hero;
 
   return (
-    <section className="relative pt-32 pb-20 sm:pt-40 sm:pb-28">
+    <section id="hero" className="relative pt-32 pb-20 sm:pt-40 sm:pb-28">
       <Container>
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_420px] lg:items-start lg:gap-16">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-12">
           {/* Left: headline + features + CTAs */}
           <div>
-            <div className={`mb-5 animate-fade-up inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium backdrop-blur-sm ${
+            <div className={`mb-5 animate-fade-up inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium tracking-wide ${
               L
-                ? "border-gray-300 bg-gray-100/80 text-gray-600"
-                : "border-white/15 bg-white/[0.06] text-white/70"
+                ? "border-gray-300/70 bg-white/70 text-gray-500"
+                : "border-white/12 bg-white/[0.05] text-white/55"
             }`}>
-              ✨ NOW IN PUBLIC BETA
+              <span className="relative flex size-2 shrink-0">
+                <span className="badge-ping absolute inline-flex h-full w-full rounded-full bg-brand-green opacity-60" />
+                <span className="relative inline-flex size-2 rounded-full bg-brand-green" />
+              </span>
+              Early Access
             </div>
 
-            <h1 className={`max-w-2xl animate-fade-up text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl ${L ? "text-gray-900" : "text-white"}`}>
-              {hero.titleStart}
-              <span className="gradient-text-hero">{hero.titleAccent}</span>
+            <h1 className={`max-w-2xl animate-fade-up text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl ${L ? "text-gray-900" : "text-white"}`}>
+              <span className="block">{hero.titlePrefix}</span>
+              <RotatingWord phrases={hero.rotatingPhrases} className="gradient-text-hero" />
+              <span className="block">{hero.titleSuffix}</span>
             </h1>
 
             <p className={`mt-6 max-w-xl text-lg leading-relaxed animate-fade-up ${L ? "text-gray-600" : "text-white/60"}`} style={{ animationDelay: "150ms" }}>

@@ -9,6 +9,7 @@ import { pricingConfig, resourcePrice, type PricingTier } from "../../content/pr
 import { interpolate } from "../../i18n";
 import { BOOK_CALL_URL, GITHUB_URL } from "../../content/links";
 import { trackCta, trackContact, telegramUrl } from "../../lib/analytics";
+import { useReveal } from "../../hooks/useReveal";
 
 function fmtFreeTier(n: number): string {
   if (n >= 1_000_000) return `${+(n / 1_000_000).toFixed(1)}M`;
@@ -20,6 +21,7 @@ export function Pricing() {
   const locale = useLocale();
   const { theme } = useTheme();
   const L = theme === "light";
+  const ref = useReveal<HTMLElement>();
   const p = locale.dict.pricing;
 
   const tierName = {
@@ -41,15 +43,17 @@ export function Pricing() {
   const mainTiers = pricingConfig.tiers;
 
   return (
-    <section id="pricing" className="scroll-mt-24 py-20 sm:py-28">
+    <section ref={ref} id="pricing" className="s-reveal scroll-mt-24 py-20 sm:py-28">
       <Container>
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading>{p.title}</SectionHeading>
 
           {/* Region toggle */}
-          <div className="flex items-center gap-3">
-            <span className={`text-sm ${L ? "text-gray-500" : "text-white/50"}`}>{p.regionLabel}</span>
-            <div className={`region-toggle inline-flex rounded-full border p-1 ${L ? "border-gray-200 bg-gray-100" : "border-white/15 bg-black/25"}`}>
+          <div className="flex min-w-0 items-center gap-3">
+            <span className={`shrink-0 text-sm ${L ? "text-gray-500" : "text-white/50"}`}>{p.regionLabel}</span>
+            <div
+              className={`region-toggle inline-flex max-w-full overflow-x-auto rounded-full border p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${L ? "border-gray-200 bg-gray-100" : "border-white/15 bg-black/25"}`}
+            >
               {pricingConfig.regions.map((r) => {
                 const active = locale.region === r.id;
                 return (
@@ -57,7 +61,7 @@ export function Pricing() {
                     key={r.id}
                     type="button"
                     onClick={() => locale.setRegion(r.id)}
-                    className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors ${
                       active
                         ? L ? "bg-white shadow-sm border border-gray-200 text-gray-900 font-medium" : "region-active bg-white text-ink font-medium"
                         : L ? "text-gray-500 hover:text-gray-900" : "text-white/70 hover:text-white"

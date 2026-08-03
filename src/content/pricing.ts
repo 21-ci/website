@@ -6,7 +6,7 @@ import raw from "./pricing.json";
  * only thing needed to change prices, regions, or add a resource line.
  */
 
-export type RegionId = "tashkent" | "almaty" | "frankfurt";
+export type RegionId = "tashkent" | "almaty" | "dubai" | "frankfurt";
 
 export interface PricingResource {
   id: string;
