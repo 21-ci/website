@@ -13,7 +13,7 @@ import {
   validatePassword,
   verifyPassword,
 } from './credentials.mjs';
-import { ACTIVE_STATES, EXTENSION_MS, SESSION_TTL_MS, sha256hex } from './store.mjs';
+import { ACTIVE_STATES, EXTENSION_MS, SESSION_TTL_MS, hostLabel, sha256hex } from './store.mjs';
 import * as defaultTelegram from './telegram.mjs';
 
 export const API_PREFIX = '/demo/api/v1';
@@ -91,15 +91,25 @@ export function loadConfig(env) {
   const errors = [];
   const originRaw = need(env, 'DEMO_ORIGIN', errors);
   let origin = null;
-  if (originRaw) {
+  // Local development only: allows plain-http loopback origins (localhost / *.localhost).
+  const devLocal = env.DEMO_DEV_LOCAL === '1';
+  const checkOrigin = (raw, name) => {
+    if (!raw) return null;
     try {
-      const u = new URL(originRaw);
-      if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash || u.pathname !== '/') throw new Error();
-      origin = u.origin;
+      const u = new URL(raw);
+      if (u.username || u.password || u.search || u.hash || u.pathname !== '/') throw new Error();
+      if (devLocal) {
+        if (u.protocol !== 'http:' || !(u.hostname === 'localhost' || u.hostname.endsWith('.localhost'))) throw new Error();
+      } else if (u.protocol !== 'https:') throw new Error();
+      return u;
     } catch {
-      errors.push('DEMO_ORIGIN must be a bare https origin');
+      errors.push(devLocal ? `${name} must be a bare http origin on localhost or *.localhost (DEMO_DEV_LOCAL=1)` : `${name} must be a bare https origin`);
+      return null;
     }
-  }
+  };
+  const baseRaw = need(env, 'DEMO_PUBLIC_BASE_ORIGIN', errors);
+  const baseUrl = checkOrigin(baseRaw, 'DEMO_PUBLIC_BASE_ORIGIN');
+  origin = checkOrigin(originRaw, 'DEMO_ORIGIN')?.origin ?? null;
   const dbPath = need(env, 'DEMO_DB_PATH', errors);
   if (dbPath && (dbPath === ':memory:' || dbPath.startsWith('file::memory'))) errors.push('DEMO_DB_PATH must be a persistent file');
   const sealKey = need(env, 'DEMO_SEAL_KEY', errors);
@@ -127,7 +137,8 @@ export function loadConfig(env) {
   if (ipLimit !== null && globalLimit !== null && ipLimit > globalLimit) errors.push('DEMO_IP_LIMIT must not exceed DEMO_GLOBAL_LIMIT');
   if (errors.length) throw new Error(`invalid demo configuration: ${errors.join('; ')}`);
   return Object.freeze({
-    origin, host: new URL(origin).host, dbPath, sealKey, port, listenHost: host,
+    origin, host: new URL(origin).host, devLocal,
+    baseScheme: baseUrl.protocol, baseHost: baseUrl.host, dbPath, sealKey, port, listenHost: host,
     globalLimit, ipLimit, rateLimit, rateWindowMs: rateWindowSeconds * 1000,
     controlOrigin, invokeOrigin, tenantToken, invokeToken, tenantId, clientIpHeader,
   });
@@ -203,9 +214,12 @@ function parseCookies(header) {
   return out;
 }
 
-const cookie = (name, value, maxAgeSeconds) =>
-  `${name}=${value}; Max-Age=${Math.max(0, maxAgeSeconds)}; Path=${API_PREFIX}; HttpOnly; Secure; SameSite=Strict`;
-const clearCookie = (name) => cookie(name, '', 0);
+// Host-only cookies (no Domain): each session vhost has its own jar. `Secure` is dropped only in
+// the explicit local-dev mode, where the origins are plain-http loopback names.
+const makeCookie = (secure) => (name, value, maxAgeSeconds) =>
+  `${name}=${value}; Max-Age=${Math.max(0, maxAgeSeconds)}; Path=${API_PREFIX}; HttpOnly;${secure ? ' Secure;' : ''} SameSite=Strict`;
+const REDEEM_TOKEN_RE = COOKIE_VALUE_RE;
+const SESSION_LABEL_RE = /^s[0-9a-f]{32}$/;
 
 async function readBody(req, limit) {
   const declared = req.headers['content-length'];
@@ -262,6 +276,16 @@ export function createGateway({
     if (!c) throw new Error('runtime_missing');
     return c;
   };
+  const cookie = makeCookie(!config.devLocal);
+  const clearCookie = (name) => cookie(name, '', 0);
+  const adminOrigin = (id) => `${config.baseScheme}//${hostLabel(id)}.${config.baseHost}`;
+  // Request host -> null (main API host) | session label of a session vhost | undefined (unknown).
+  function hostKind(host) {
+    if (host === config.host) return null;
+    if (typeof host !== 'string' || !host.endsWith(`.${config.baseHost}`)) return undefined;
+    const label = host.slice(0, -config.baseHost.length - 1);
+    return SESSION_LABEL_RE.test(label) ? label : undefined;
+  }
   const webhookUrl = (id) => `${config.origin}${API_PREFIX}/ingress/telegram/${id}`;
   const track = (p) => {
     pending.add(p);
@@ -296,7 +320,9 @@ export function createGateway({
   }
 
   function requireOrigin(req) {
-    if (req.headers.origin !== config.origin) throw new ApiError('origin_forbidden', 'Origin not allowed.');
+    const kind = hostKind(req.headers.host);
+    const expected = kind ? `${config.baseScheme}//${req.headers.host}` : config.origin;
+    if (req.headers.origin !== expected) throw new ApiError('origin_forbidden', 'Origin not allowed.');
   }
 
   function view(s, now_, quota) {
@@ -418,6 +444,14 @@ export function createGateway({
       return { status: 200, body: { templates: [...templates.values()].map((t) => ({ id: t.id, name: t.label, description: t.description ?? t.label, digest: t.digest })) } };
     },
 
+    // Session vhost only. Reveals just the scoped session id and ownerBound; read-only lookup by indexed label.
+    adminContext(req) {
+      const ctx = store.adminContextByLabel(hostKind(req.headers.host), now());
+      if (!ctx) throw new ApiError('session_not_found', 'Session not found.');
+      if (!ctx.active) throw new ApiError('session_expired', 'Session expired.');
+      return { status: 200, body: { id: ctx.id, ownerBound: ctx.ownerBound } };
+    },
+
     async createSession(req) {
       requireOrigin(req);
       const ip = clientIp(req);
@@ -437,15 +471,25 @@ export function createGateway({
       if (!r.ok) throw new ApiError(r.code, r.code === 'global_capacity_exceeded' ? 'Demo is at capacity.' : r.code === 'ip_quota_exceeded' ? 'Too many active sessions.' : 'Too many sessions created.', r.retryAfterSeconds);
       const client = runtimeFor(tpl.id);
       track(provision(id, client));
+      // The setup secret travels only in the URL fragment (never sent to a server or logged);
+      // the admin page redeems it on the session host, which sets that host's own setup cookie.
       return {
         status: 201,
-        headers: { 'set-cookie': [cookie(SETUP_COOKIE, setupToken, Math.floor((r.session.expiresAt - t) / 1000))] },
-        body: view(r.session, t, r.session.ipActive),
+        body: { ...view(r.session, t, r.session.ipActive), adminUrl: `${adminOrigin(id)}/admin#session=${id}&claim=${setupToken}` },
       };
     },
 
     getSession(req, id) {
-      const s = ownerAuth(req, id);
+      let s;
+      try {
+        s = ownerAuth(req, id);
+      } catch (e) {
+        // Claimed-but-unbound visitor: a valid setup cookie may read the same safe projection (readiness polling).
+        const setup = parseCookies(req.headers.cookie).get(SETUP_COOKIE);
+        const row = e?.code === 'unauthenticated' && setup && COOKIE_VALUE_RE.test(setup) ? store.getSession(id) : null;
+        if (!row || row.ownerBound || !store.verifySetupToken(id, setup)) throw e;
+        s = row;
+      }
       return { status: 200, body: view(s, now()) };
     },
 
@@ -471,6 +515,22 @@ export function createGateway({
         headers: exp ? { 'set-cookie': [sessionCookie(token, exp)] } : {},
         body: { extended: true, expiresAt: iso(r.expiresAt) },
       };
+    },
+
+    async claimSetup(req, id) {
+      requireOrigin(req);
+      const row = store.getSession(id);
+      if (!row) throw new ApiError('session_not_found', 'Session not found.');
+      const body = await readJson(req);
+      if (!isPlainObject(body) || Object.keys(body).some((k) => k !== 'token') || typeof body.token !== 'string' || !REDEEM_TOKEN_RE.test(body.token)) {
+        throw new ApiError('invalid_request', 'Body must be {"token": string}.');
+      }
+      const t = now();
+      const cookieToken = generateKey(32);
+      if (!store.exchangeSetupToken({ id, linkToken: body.token, cookieToken, now: t })) {
+        throw new ApiError(row.ownerBound ? 'owner_already_bound' : ACTIVE_STATES.includes(row.state) && row.expiresAt > t ? 'setup_forbidden' : 'session_expired', 'Setup not permitted.');
+      }
+      return { status: 204, headers: { 'set-cookie': [cookie(SETUP_COOKIE, cookieToken, Math.floor((row.expiresAt - t) / 1000))] } };
     },
 
     async setupOwner(req, id) {
@@ -638,11 +698,12 @@ export function createGateway({
     const idOk = (s) => SESSION_ID_RE.test(s ?? '');
     const m = (allowed, name, ...args) => ({ allowed, name, args });
     if (p.length === 1 && p[0] === 'templates') return m({ GET: 'listTemplates' }, 'templates');
+    if (p.length === 1 && p[0] === 'admin-context') return m({ GET: 'adminContext' }, 'admin-context');
     if (p.length === 1 && p[0] === 'sessions') return m({ POST: 'createSession' }, 'sessions');
     if (p[0] === 'sessions' && idOk(p[1])) {
       if (p.length === 2) return m({ GET: 'getSession', DELETE: 'deleteSession' }, 'sessions/{id}', p[1]);
       if (p.length === 3) {
-        const sub = { extend: { POST: 'extendSession' }, owner: { POST: 'setupOwner' }, login: { POST: 'login' }, logout: { POST: 'logout' }, telegram: { PUT: 'configureTelegram', DELETE: 'removeTelegram' } }[p[2]];
+        const sub = { claim: { POST: 'claimSetup' }, extend: { POST: 'extendSession' }, owner: { POST: 'setupOwner' }, login: { POST: 'login' }, logout: { POST: 'logout' }, telegram: { PUT: 'configureTelegram', DELETE: 'removeTelegram' } }[p[2]];
         if (sub) return m(sub, `sessions/{id}/${p[2]}`, p[1]);
       }
     }
@@ -673,13 +734,21 @@ export function createGateway({
     let routeName = 'unrouted';
     let status = 500;
     try {
-      const host = req.headers.host;
-      if (host !== config.host) throw new ApiError('invalid_request', 'Unknown host.', null, 421);
+      const kind = hostKind(req.headers.host);
+      if (kind === undefined) throw new ApiError('invalid_request', 'Unknown host.', null, 421);
       const url = new URL(req.url, config.origin);
       if (!url.pathname.startsWith(`${API_PREFIX}/`)) throw new ApiError('invalid_request', 'Not found.', null, 404);
       const r = route(req.method, url.pathname.slice(API_PREFIX.length));
       if (!r) throw new ApiError('invalid_request', 'Not found.', null, 404);
       routeName = r.name;
+      // A session vhost serves only its own session's routes (and the public template list).
+      // The launcher serves only public creation/listing and Telegram ingress; owner routes live on the session vhost.
+      if (!kind && !['templates', 'sessions', 'ingress'].includes(r.name)) {
+        throw new ApiError('invalid_request', 'Not found.', null, 404);
+      }
+      if (kind && !['templates', 'admin-context'].includes(r.name) && !(r.name.startsWith('sessions/{id}') && hostLabel(r.args[0]) === kind)) {
+        throw new ApiError('invalid_request', 'Not found.', null, 404);
+      }
       const fn = r.allowed[req.method];
       if (!fn) {
         const e = new ApiError('invalid_request', 'Method not allowed.', null, 405);

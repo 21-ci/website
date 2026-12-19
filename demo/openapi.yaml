@@ -53,14 +53,43 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Template' }
         '429': { $ref: '#/components/responses/RateLimited' }
+  /admin-context:
+    get:
+      tags: [sessions]
+      operationId: getAdminContext
+      summary: Resolve the session bound to this session host
+      description: |
+        Session vhost only (404 on the launcher host). The session is derived from the request
+        host's label via an indexed lookup; nothing is allocated for unknown hosts. Returns only
+        the scoped session id and whether an owner is bound. Unknown label: 404. Expired,
+        deleted or failed session: 410. Unauthenticated.
+      security: []
+      responses:
+        '200':
+          description: Scoped session context.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, ownerBound]
+                properties:
+                  id: { type: string }
+                  ownerBound: { type: boolean }
+        '404': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
   /sessions:
     post:
       tags: [sessions]
       operationId: createSession
       summary: Admit a demo session and deploy an approved template
       description: |
-        Checks caps first. On success returns 201 with a `demo_setup` cookie that
-        binds the creating browser as prospective owner.
+        Checks caps first. On success returns 201 with `adminUrl`
+        (`<scheme>://s<32hex>.<DEMO_PUBLIC_BASE_ORIGIN host>/admin#session=<id>&claim=<token>`).
+        The one-time claim secret is only in the URL fragment; the admin page redeems it via
+        `POST /sessions/{sessionId}/claim` on the session host, which sets that host's own
+        `demo_setup` cookie. No cookie is set on create. Session hosts serve only their own
+        session's routes (`/sessions/{id}/*`) and `/templates`.
       security: []
       parameters:
         - { $ref: '#/components/parameters/Origin' }
@@ -72,13 +101,15 @@ paths:
       responses:
         '201':
           description: Session admitted.
-          headers:
-            Set-Cookie:
-              description: "`demo_setup` (Max-Age <= 1800)."
-              schema: { type: string }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Session' }
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/Session' }
+                  - type: object
+                    required: [adminUrl]
+                    properties:
+                      adminUrl: { type: string, format: uri }
         '400': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
@@ -91,7 +122,11 @@ paths:
       tags: [sessions]
       operationId: getSession
       summary: Session and deployment status
-      security: [{ ownerCookie: [] }]
+      description: |
+        Owner cookie required. A claimed-but-unbound visitor holding a valid setup cookie
+        may also read this status (with `ownerBound: false`) to poll provisioning readiness.
+        Invalid or missing credentials get 401.
+      security: [{ ownerCookie: [] }, { setupCookie: [] }]
       responses:
         '200':
           description: Current status.
@@ -155,6 +190,36 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /sessions/{sessionId}/claim:
+    parameters:
+      - { $ref: '#/components/parameters/SessionId' }
+    post:
+      tags: [auth]
+      operationId: claimSetup
+      summary: Redeem the one-time fragment secret on the session host (once per process)
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              additionalProperties: false
+              properties:
+                token: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      responses:
+        '204':
+          description: Claimed; sets host-only `demo_setup`.
+          headers:
+            Set-Cookie: { description: "`demo_setup` on the session host.", schema: { type: string } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
   /sessions/{sessionId}/owner:
     parameters:
       - { $ref: '#/components/parameters/SessionId' }

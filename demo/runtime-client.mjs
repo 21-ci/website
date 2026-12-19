@@ -49,14 +49,19 @@ export class RuntimeClientError extends Error {
   }
 }
 
-function fixedOrigin(value, name) {
+// `loopbackHttp` (explicit local-dev opt-in) additionally permits plain http, but only to a
+// literal loopback host (127.0.0.1 / [::1] / localhost); production stays https-only.
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', '[::1]', 'localhost']);
+function fixedOrigin(value, name, loopbackHttp = false) {
   let u;
   try {
     u = new URL(value);
   } catch {
     throw new Error(`${name} must be an absolute URL`);
   }
-  if (u.protocol !== 'https:') throw new Error(`${name} must be https`);
+  if (u.protocol !== 'https:' && !(loopbackHttp && u.protocol === 'http:' && LOOPBACK_HOSTS.has(u.hostname))) {
+    throw new Error(`${name} must be https`);
+  }
   if (u.username || u.password || u.search || u.hash || u.pathname !== '/') {
     throw new Error(`${name} must be a bare origin`);
   }
@@ -106,11 +111,12 @@ export function createRuntimeClient({
   invokeToken,
   tenantId,
   template,
+  loopbackHttp = false,
   fetchImpl = globalThis.fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 }) {
-  const control = fixedOrigin(controlOrigin, 'controlOrigin');
-  const pub = fixedOrigin(invokeOrigin, 'invokeOrigin');
+  const control = fixedOrigin(controlOrigin, 'controlOrigin', loopbackHttp === true);
+  const pub = fixedOrigin(invokeOrigin, 'invokeOrigin', loopbackHttp === true);
   if (pub === control) throw new Error('invokeOrigin must differ from controlOrigin');
   if (!TOKEN_RE.test(tenantToken ?? '')) throw new Error('tenantToken must be an rtk_ key');
   if (!TOKEN_RE.test(invokeToken ?? '') || invokeToken === tenantToken) {

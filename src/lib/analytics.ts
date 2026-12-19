@@ -1,6 +1,23 @@
 declare function gtag(command: string, action: string, params?: Record<string, string>): void;
 declare function fbq(command: string, event: string, params?: Record<string, string>): void;
 
+declare global {
+  interface Window {
+    __analyticsDisabled?: boolean;
+  }
+}
+
+const SENSITIVE_PATH = /^\/(?:(?:en|ru|uz|kz|kk|de)\/)?(?:admin|demo-admin)(?:\/|$)/i;
+
+/** True when third-party analytics must stay silent (boot-time flag or current route). */
+function analyticsOff(): boolean {
+  return (
+    typeof window === "undefined" ||
+    window.__analyticsDisabled === true ||
+    SENSITIVE_PATH.test(window.location.pathname)
+  );
+}
+
 export type CtaLocation =
   | "hero"
   | "features"
@@ -18,6 +35,7 @@ export function trackEvent(
   name: string,
   params?: Record<string, string>,
 ) {
+  if (analyticsOff()) return;
   try {
     if (typeof gtag !== "undefined") {
       gtag("event", name, params);
@@ -34,6 +52,7 @@ export function trackCta(location: CtaLocation, label: string) {
 /** Fire Meta Pixel Lead event on any contact/booking action. */
 export function trackContact(label: string) {
   trackEvent("contact_click", { contact_label: label });
+  if (analyticsOff()) return;
   try {
     if (typeof fbq !== "undefined") {
       fbq("track", "Lead", { content_name: label });

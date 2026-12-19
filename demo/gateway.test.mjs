@@ -4,11 +4,15 @@ import http from 'node:http';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { createStore, SESSION_TTL_MS, EXTENSION_MS } from './store.mjs';
 import { createGateway, loadConfig } from './gateway.mjs';
 
 const ORIGIN = 'https://demo.example.test';
 const HOST = 'demo.example.test';
+const BASE_HOST = 'sessions.example.test';
+const scopedLabel = (id) => `s${createHash('sha256').update(id).digest('hex').slice(0, 32)}`;
+const scopedHost = (id) => `${scopedLabel(id)}.${BASE_HOST}`;
 const PREFIX = '/demo/api/v1';
 const PASSWORD = 'correct horse battery';
 const BOT_TOKEN = `123456789:${'A'.repeat(35)}`;
@@ -54,7 +58,7 @@ async function setup(overrides = {}) {
   const dbPath = join(dir, 'demo.sqlite');
   const clock = { t: T0 };
   const config = {
-    origin: ORIGIN, host: HOST, sealKey: Buffer.alloc(32, 7).toString('base64'),
+    origin: ORIGIN, host: HOST, baseScheme: 'https:', baseHost: BASE_HOST, sealKey: Buffer.alloc(32, 7).toString('base64'),
     globalLimit: 50, ipLimit: 5, rateLimit: 100, rateWindowMs: 3600_000,
     clientIpHeader: 'x-forwarded-for', ...overrides,
   };
@@ -78,10 +82,14 @@ async function setup(overrides = {}) {
     ctx.store.close();
   };
   ctx.close = async () => { await ctx.halt(); rmSync(dir, { recursive: true, force: true }); };
-  ctx.req = (method, path, { headers = {}, body, origin = ORIGIN, ip = '203.0.113.1', raw } = {}) =>
+  ctx.req = (method, path, { headers = {}, body, origin, ip = '203.0.113.1', raw } = {}) =>
     new Promise((resolve, reject) => {
+      // Per-session routes live on that session's own vhost; everything else on the launcher host.
+      const sid = /^\/sessions\/(ses_[^/]+)/.exec(path)?.[1];
+      const host = headers.host ?? (sid ? scopedHost(sid) : HOST);
+      if (origin === undefined) origin = sid ? `https://${host}` : ORIGIN;
       const payload = raw ?? (body === undefined ? undefined : JSON.stringify(body));
-      const h = { host: HOST, 'x-forwarded-for': ip, ...headers };
+      const h = { 'x-forwarded-for': ip, ...headers, host };
       if (origin) h.origin = origin;
       if (payload !== undefined) { h['content-type'] = 'application/json'; h['content-length'] = Buffer.byteLength(payload); }
       const r = http.request({ host: '127.0.0.1', port: ctx.port, method, path: PREFIX + path, headers: h }, (res) => {
@@ -113,7 +121,17 @@ async function create(ctx, opts) {
   const res = await ctx.req('POST', '/sessions', { body: { templateId: 'hello' }, ...opts });
   assert.equal(res.status, 201);
   await ctx.gw.settled();
-  return { id: res.json.id, setup: cookieOf(res, 'demo_setup') };
+  // Launcher never sets cookies; the secret rides only in the scoped adminUrl fragment.
+  assert.equal(res.headers['set-cookie'], undefined);
+  const u = new URL(res.json.adminUrl);
+  assert.equal(u.origin, `https://${scopedHost(res.json.id)}`);
+  assert.equal(u.pathname, '/admin');
+  const frag = new URLSearchParams(u.hash.slice(1));
+  assert.equal(frag.get('session'), res.json.id);
+  const claimToken = frag.get('claim');
+  const claim = await ctx.req('POST', `/sessions/${res.json.id}/claim`, { body: { token: claimToken }, ...opts });
+  assert.equal(claim.status, 204);
+  return { id: res.json.id, claimToken, setup: cookieOf(claim, 'demo_setup') };
 }
 
 async function onboard(ctx, opts) {
@@ -134,6 +152,55 @@ test('origin is enforced on mutating requests', async () => {
       assert.equal(r.json.error.code, 'origin_forbidden');
     }
     assert.equal(ctx.runtime.calls.provision.length, 0);
+  } finally { await ctx.close(); }
+});
+
+test('deployment create -> scoped adminUrl -> claim -> owner on scoped host; launcher gets no cookie', async () => {
+  const ctx = await setup();
+  try {
+    const res = await ctx.req('POST', '/sessions', { body: { templateId: 'hello' } });
+    assert.equal(res.status, 201);
+    assert.equal(res.headers['set-cookie'], undefined);
+    assert.equal(ctx.runtime.calls.provision.length, 1);
+    const id = res.json.id;
+    const claimToken = new URLSearchParams(new URL(res.json.adminUrl).hash.slice(1)).get('claim');
+    // Claim on the launcher host or another session's vhost is refused (404, no cookie).
+    const onLauncher = await ctx.req('POST', `/sessions/${id}/claim`, { headers: { host: HOST }, origin: ORIGIN, body: { token: claimToken } });
+    assert.equal(onLauncher.status, 404);
+    assert.equal(onLauncher.headers['set-cookie'], undefined);
+    const other = await ctx.req('POST', `/sessions/${id}/claim`, { headers: { host: scopedHost('ses_other') }, origin: `https://${scopedHost('ses_other')}`, body: { token: claimToken } });
+    assert.equal(other.status, 404);
+    // Spoofed Origin on the right vhost is refused.
+    for (const origin of [ORIGIN, 'https://evil.example.test', null]) {
+      const bad = await ctx.req('POST', `/sessions/${id}/claim`, { origin, body: { token: claimToken } });
+      assert.equal(bad.status, 403);
+      assert.equal(bad.json.error.code, 'origin_forbidden');
+    }
+    const claim = await ctx.req('POST', `/sessions/${id}/claim`, { body: { token: claimToken } });
+    assert.equal(claim.status, 204);
+    const setupCookie = cookieOf(claim, 'demo_setup');
+    assert.ok(setupCookie);
+    assert.ok(!/Domain=/i.test(claim.headers['set-cookie'].join(';')));
+    // Replay of the claim is denied.
+    const replay = await ctx.req('POST', `/sessions/${id}/claim`, { body: { token: claimToken } });
+    assert.equal(replay.status, 403);
+    assert.equal(replay.json.error.code, 'setup_forbidden');
+    assert.equal(replay.headers['set-cookie'], undefined);
+    // Owner setup on the wrong vhost is denied; on the scoped host it binds.
+    const body = { username: 'owner', password: PASSWORD };
+    const wrongVhost = await ctx.req('POST', `/sessions/${id}/owner`, { headers: { host: HOST, cookie: `demo_setup=${setupCookie}` }, origin: ORIGIN, body });
+    assert.equal(wrongVhost.status, 404);
+    assert.equal(wrongVhost.headers['set-cookie'], undefined);
+    const owner = await ctx.req('POST', `/sessions/${id}/owner`, { headers: { cookie: `demo_setup=${setupCookie}` }, body });
+    assert.equal(owner.status, 204);
+    const session = cookieOf(owner, 'demo_session');
+    assert.ok(session);
+    const got = await ctx.req('GET', `/sessions/${id}`, { headers: { cookie: `demo_session=${session}` } });
+    assert.equal(got.status, 200);
+    assert.equal(got.json.ownerBound, true);
+    // The owner cookie does not work through the launcher vhost.
+    const viaLauncher = await ctx.req('GET', `/sessions/${id}`, { headers: { host: HOST, cookie: `demo_session=${session}` } });
+    assert.equal(viaLauncher.status, 404);
   } finally { await ctx.close(); }
 });
 
@@ -243,6 +310,32 @@ test('expired session: owner calls get 410, extension refused', async () => {
   } finally { await ctx.close(); }
 });
 
+test('admin-context: bare session host yields id and ownerBound; launcher and mismatched hosts reveal nothing; expired is 410', async () => {
+  const ctx = await setup();
+  try {
+    const s = await create(ctx);
+    const host = scopedHost(s.id);
+    const ask = (h) => ctx.req('GET', '/admin-context', { headers: { host: h }, origin: null });
+    const claimed = await ask(host);
+    assert.equal(claimed.status, 200);
+    assert.deepEqual(claimed.json, { id: s.id, ownerBound: false });
+    const r = await ctx.req('POST', `/sessions/${s.id}/owner`, { headers: { cookie: `demo_setup=${s.setup}` }, body: { username: 'owner', password: PASSWORD } });
+    assert.equal(r.status, 204);
+    const bound = await ask(host);
+    assert.equal(bound.status, 200);
+    assert.deepEqual(bound.json, { id: s.id, ownerBound: true });
+    for (const h of [HOST, scopedHost('ses_other')]) {
+      const denied = await ask(h);
+      assert.notEqual(denied.status, 200);
+      assert.ok(!JSON.stringify(denied.json).includes(s.id));
+    }
+    ctx.clock.t = T0 + SESSION_TTL_MS;
+    const expired = await ask(host);
+    assert.equal(expired.status, 410);
+    assert.equal(expired.json.error.code, 'session_expired');
+  } finally { await ctx.close(); }
+});
+
 test('quotas: per-IP active, global capacity, creation rate', async () => {
   const ctx = await setup({ ipLimit: 2, globalLimit: 3, rateLimit: 100 });
   try {
@@ -339,7 +432,7 @@ test('reaper tears down expired deployments and removes the webhook; failures ar
 
 test('loadConfig requires distinct invoke origin and a separate non-root invoke token', () => {
   const base = {
-    DEMO_ORIGIN: ORIGIN, DEMO_DB_PATH: '/tmp/x.sqlite', DEMO_SEAL_KEY: Buffer.alloc(32, 7).toString('base64'),
+    DEMO_ORIGIN: ORIGIN, DEMO_PUBLIC_BASE_ORIGIN: `https://${BASE_HOST}`, DEMO_DB_PATH: '/tmp/x.sqlite', DEMO_SEAL_KEY: Buffer.alloc(32, 7).toString('base64'),
     DEMO_PORT: '8080', DEMO_GLOBAL_LIMIT: '50', DEMO_IP_LIMIT: '5', DEMO_CREATE_RATE_LIMIT: '10', DEMO_CREATE_RATE_WINDOW_SECONDS: '3600',
     DEMO_RUNTIME_CONTROL_ORIGIN: 'https://ctl.example.test', DEMO_RUNTIME_INVOKE_ORIGIN: 'https://run.example.test',
     DEMO_RUNTIME_TENANT_TOKEN: `rtk_${'a'.repeat(24)}`, DEMO_RUNTIME_INVOKE_TOKEN: `rtk_${'b'.repeat(24)}`,

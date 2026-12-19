@@ -54,6 +54,8 @@ CREATE INDEX IF NOT EXISTS login_attempts_idx ON login_attempts(key, at);
 
 export const sha256hex = (v) => createHash('sha256').update(String(v)).digest('hex');
 
+export const hostLabel = (id) => `s${sha256hex(id).slice(0, 32)}`;
+
 function hashEq(aHex, bHex) {
   if (typeof aHex !== 'string' || typeof bHex !== 'string') return false;
   const a = Buffer.from(aHex, 'hex');
@@ -90,6 +92,20 @@ export function createStore(path) {
   if (!db.prepare('PRAGMA table_info(sessions)').all().some((c) => c.name === 'owner_username')) {
     db.exec('ALTER TABLE sessions ADD COLUMN owner_username TEXT');
   }
+  // Additive migration: single-use claim marker (setup link already exchanged for a cookie token).
+  if (!db.prepare('PRAGMA table_info(sessions)').all().some((c) => c.name === 'setup_claimed')) {
+    db.exec('ALTER TABLE sessions ADD COLUMN setup_claimed INTEGER NOT NULL DEFAULT 0');
+  }
+
+  // Additive migration: indexed session-vhost label (derived from the id hash) for host -> session lookup.
+  if (!db.prepare('PRAGMA table_info(sessions)').all().some((c) => c.name === 'host_label')) {
+    db.exec('ALTER TABLE sessions ADD COLUMN host_label TEXT');
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS sessions_host_label_idx ON sessions(host_label)');
+  {
+    const upd = db.prepare('UPDATE sessions SET host_label = ? WHERE id = ?');
+    for (const r of db.prepare('SELECT id FROM sessions WHERE host_label IS NULL').all()) upd.run(hostLabel(r.id), r.id);
+  }
 
   const q = {
     get: db.prepare('SELECT * FROM sessions WHERE id = ?'),
@@ -97,8 +113,9 @@ export function createStore(path) {
     countIp: db.prepare(`SELECT COUNT(*) AS n FROM sessions WHERE ip_hash = ? AND state IN ('provisioning','awaiting_owner_setup','ready') AND expires_at > ?`),
     countRate: db.prepare('SELECT COUNT(*) AS n, MIN(at) AS oldest FROM creations WHERE ip_hash = ? AND at > ?'),
     pruneCreations: db.prepare('DELETE FROM creations WHERE at <= ?'),
-    insert: db.prepare(`INSERT INTO sessions (id, template_id, template_digest, ip_hash, state, created_at, expires_at, setup_token_hash)
-      VALUES (?, ?, ?, ?, 'provisioning', ?, ?, ?)`),
+    insert: db.prepare(`INSERT INTO sessions (id, template_id, template_digest, ip_hash, state, created_at, expires_at, setup_token_hash, host_label)
+      VALUES (?, ?, ?, ?, 'provisioning', ?, ?, ?, ?)`),
+    byLabel: db.prepare('SELECT id, state, expires_at, owner_bound FROM sessions WHERE host_label = ?'),
     insertCreation: db.prepare('INSERT INTO creations (ip_hash, at) VALUES (?, ?)'),
     setReady: db.prepare(`UPDATE sessions SET state = 'awaiting_owner_setup', deployment_ref = ? WHERE id = ? AND state = 'provisioning'`),
     setRef: db.prepare(`UPDATE sessions SET deployment_ref = ? WHERE id = ? AND state = 'provisioning'`),
@@ -122,6 +139,9 @@ export function createStore(path) {
     tgSecret: db.prepare('SELECT tg_secret_hash, state, expires_at FROM sessions WHERE id = ? AND tg_ciphertext IS NOT NULL'),
     tgCipher: db.prepare('SELECT tg_ciphertext FROM sessions WHERE id = ?'),
     pwHash: db.prepare('SELECT owner_username, password_hash, state, expires_at, owner_bound FROM sessions WHERE id = ?'),
+    claimSetup: db.prepare(`UPDATE sessions SET setup_token_hash = ?, setup_claimed = 1
+      WHERE id = ? AND setup_token_hash = ? AND setup_claimed = 0 AND owner_bound = 0
+        AND state IN ('provisioning','awaiting_owner_setup','ready') AND expires_at > ?`),
     setupHash: db.prepare('SELECT setup_token_hash FROM sessions WHERE id = ?'),
     dueForCleanup: db.prepare(`SELECT id FROM sessions
       WHERE cleanup_done = 0 AND cleanup_lease_until <= ? AND (state = 'deleting' OR state = 'failed' OR expires_at <= ?)
@@ -172,12 +192,18 @@ export function createStore(path) {
         if (rate.n >= rateLimit) {
           return { ok: false, code: 'rate_limited', retryAfterSeconds: Math.max(1, Math.ceil((rate.oldest + rateWindowMs - now) / 1000)) };
         }
-        q.insert.run(id, templateId, templateDigest, ipHash, now, now + SESSION_TTL_MS, sha256hex(setupToken));
+        q.insert.run(id, templateId, templateDigest, ipHash, now, now + SESSION_TTL_MS, sha256hex(setupToken), hostLabel(id));
         q.insertCreation.run(ipHash, now);
         return { ok: true, session: toSession(q.get.get(id), active + 1) };
       });
     },
 
+    // Read-only lookup by session vhost label; never allocates. Returns {id, active, ownerBound} | null.
+    adminContextByLabel(label, now) {
+      const r = q.byLabel.get(label);
+      if (!r) return null;
+      return { id: r.id, active: r.expires_at > now && ACTIVE_STATES.includes(r.state), ownerBound: !!r.owner_bound };
+    },
     getSession(id) { return toSession(q.get.get(id)); },
     ipActive(ip, now) { return q.countIp.get(sha256hex(ip), now).n; },
 
@@ -193,6 +219,13 @@ export function createStore(path) {
         q.delLogins.run(id);
         return q.markDeleting.run(id).changes === 1;
       });
+    },
+
+    // Atomic single-use exchange: the hashed original link token is replaced by the hash of a new
+    // cookie token in one conditional UPDATE, so exactly one caller can ever win. Owner binding
+    // still verifies (and consumes) the cookie token afterwards.
+    exchangeSetupToken({ id, linkToken, cookieToken, now }) {
+      return q.claimSetup.run(sha256hex(cookieToken), id, sha256hex(linkToken), now).changes === 1;
     },
 
     // Constant-time check of the setup cookie value against the stored hash.
