@@ -1,0 +1,36 @@
+.runtime-art{display:block;width:100%;height:100%;overflow:visible;
+  --g1:#2fbf71;--g2:#1f9a58;--g3:#167a45;--b1:#4a8dff;--b2:#2f6ee0;--b3:#2150b0;--ink:#101828;--card:#fff;--dot:#b8c4d6;--wire:#c3cddd}
+[data-theme="dark"] .runtime-art,.dark .runtime-art{--card:#151b26;--ink:#e8eefc;--dot:#334055;--wire:#364359}
+.ra-dot{fill:var(--dot);opacity:.55}
+.ra-shadow{fill:#0a1a3a;opacity:.12}
+.ra-wire{fill:none;stroke:var(--wire);stroke-width:4;stroke-linejoin:miter}
+.ra-pulse{fill:none;stroke:var(--g1);stroke-width:4;stroke-dasharray:14 86;stroke-dashoffset:14;
+  animation:ra-run 6s linear infinite;animation-delay:calc(var(--p)*2s)}
+@keyframes ra-run{0%{stroke-dashoffset:14;opacity:1}28%{stroke-dashoffset:-86;opacity:1}29%,100%{stroke-dashoffset:-86;opacity:0}}
+.ra-face-l{fill:var(--b3)}.ra-face-r{fill:var(--g3)}
+.ra-t{opacity:.0}
+.ra-t0-l,.ra-t1-l{fill:var(--b2);opacity:.55}.ra-t2-l{fill:var(--b1);opacity:.35}
+.ra-t0-r,.ra-t1-r{fill:var(--g2);opacity:.6}.ra-t2-r{fill:var(--g1);opacity:.4}
+.ra-top{fill:var(--b1)}.ra-top-in{fill:var(--b2)}
+.ra-slot{fill:#0b1730;opacity:.55}
+.ra-led{fill:#7dffb0;opacity:.35;animation:ra-led 6s steps(1) infinite;animation-delay:calc(var(--i)*.35s)}
+@keyframes ra-led{0%{opacity:.25}12%,40%{opacity:1}41%,100%{opacity:.25}}
+.ra-glow{fill:#fff;opacity:0;animation:ra-wake 6s steps(1) infinite;animation-delay:calc(var(--s)*.9s + 1.2s)}
+@keyframes ra-wake{0%{opacity:.35}6%{opacity:0}12%{opacity:.25}18%,100%{opacity:0}}
+.ra-slab{animation:ra-bob 6s steps(1) infinite;animation-delay:calc(var(--s)*.9s + 1.2s)}
+@keyframes ra-bob{0%{transform:translateY(-3px)}10%,100%{transform:translateY(0)}}
+.ra-card{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.ra-card-shadow{fill:var(--ink);opacity:.9}
+.ra-px{fill:var(--ink)}
+.ra-s0 .ra-px{fill:var(--b2)}.ra-s1 .ra-px{fill:var(--g2)}.ra-s2 .ra-px{fill:var(--b2)}
+.ra-sprite{animation:ra-float 4s steps(4) infinite}
+.ra-s1{animation-delay:-1.3s}.ra-s2{animation-delay:-2.6s}
+@keyframes ra-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.ra-spark{fill:var(--g1);opacity:0;animation:ra-spark 6s steps(1) infinite}
+.ra-spark2{animation-delay:2s}.ra-spark3{animation-delay:4s}
+@keyframes ra-spark{0%{opacity:1}6%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .ra-pulse,.ra-led,.ra-glow,.ra-slab,.ra-sprite,.ra-spark{animation:none}
+  .ra-pulse{stroke-dasharray:none;stroke-dashoffset:0;opacity:.9}
+  .ra-led{opacity:1}.ra-spark{opacity:0}
+}

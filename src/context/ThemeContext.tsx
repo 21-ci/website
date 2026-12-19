@@ -13,7 +13,12 @@ function loadTheme(): Theme {
   } catch {
     /* ignore */
   }
-  return "dark";
+  try {
+    if (window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
+  } catch {
+    /* ignore */
+  }
+  return "light";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

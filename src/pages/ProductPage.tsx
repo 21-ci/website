@@ -92,6 +92,17 @@ export function ProductPage({ slug }: { slug?: string } = {}) {
         </Container>
       )}
 
+      {entry.flow && (
+        <Container as="section" id="flow" className="py-10">
+          <h2 className="text-2xl font-semibold tracking-tight">{entry.flow.title}</h2>
+          <ol className="mt-6 max-w-3xl list-decimal space-y-3 pl-5 text-white/75 marker:text-brand-green">
+            {entry.flow.steps.map((st) => (
+              <li key={st}>{st}</li>
+            ))}
+          </ol>
+        </Container>
+      )}
+
       <Container as="section" id="modules" className="py-10">
         <h2 className="text-2xl font-semibold tracking-tight">What is in it</h2>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -130,6 +141,17 @@ export function ProductPage({ slug }: { slug?: string } = {}) {
           <ul className="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-white/75">
             {entry.limits.map((l) => (
               <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </Container>
+      )}
+
+      {entry.choose && (
+        <Container as="section" id="choose" className="py-10">
+          <h2 className="text-2xl font-semibold tracking-tight">{entry.choose.title}</h2>
+          <ul className="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-white/75">
+            {entry.choose.items.map((c) => (
+              <li key={c}>{c}</li>
             ))}
           </ul>
         </Container>

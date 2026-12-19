@@ -3,23 +3,16 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { LocaleProvider, useLocale } from "./context/LocaleContext";
 import { Navbar } from "./components/sections/Navbar";
 import Hero from "./components/sections/Hero";
-import InfrastructureIntro from "./components/sections/InfrastructureIntro";
-import HomeProof from "./components/sections/HomeProof";
 import ProductPage from "./pages/ProductPage";
 import PlaygroundPage from "./pages/PlaygroundPage";
 import EvidencePage from "./pages/EvidencePage";
-import { QuickStart } from "./components/sections/QuickStart";
-import { Pricing } from "./components/sections/Pricing";
-import { OpenSource } from "./components/sections/OpenSource";
-import { FounderContact } from "./components/sections/FounderContact";
 import { Footer } from "./components/sections/Footer";
-import { SectionDivider } from "./components/ui/SectionDivider";
 import { Container } from "./components/ui/Container";
 import { ButtonLink } from "./components/ui/Button";
 import ResourcesPage from "./pages/ResourcesPage";
 import TemplatesPage from "./pages/TemplatesPage";
 import AiPage from "./pages/AiPage";
-import DemoAdmin from "./pages/DemoAdmin";
+import DemoAdmin, { StandaloneAdmin } from "./pages/DemoAdmin";
 import { TermsOfService } from "./pages/TermsOfService";
 import { navLang } from "./components/sections/navData";
 
@@ -49,15 +42,6 @@ function Landing() {
   return (
     <Shell>
       <Hero />
-      <InfrastructureIntro />
-      <HomeProof />
-      <SectionDivider />
-      <QuickStart />
-      <SectionDivider />
-      <Pricing />
-      <SectionDivider />
-      <OpenSource />
-      <FounderContact />
     </Shell>
   );
 }
@@ -103,7 +87,8 @@ export default function App() {
                 <Route key={`${p}${r}`} path={`${p}${r}`} element={<Shell><TemplatesPage /></Shell>} />
               )),
               ...(DEMO_ENABLED
-                ? [<Route key={`${p}/demo-admin`} path={`${p}/demo-admin`} element={<DemoAdmin />} />]
+                ? [<Route key={`${p}/demo-admin`} path={`${p}/demo-admin`} element={<DemoAdmin />} />,
+                   <Route key={`${p}/admin`} path={`${p}/admin`} element={<StandaloneAdmin />} />]
                 : []),
               ...PRODUCT_SLUGS.map((slug) => (
                 <Route key={`${p}/${slug}`} path={`${p}/${slug}`} element={<Shell><ProductPage /></Shell>} />

@@ -64,7 +64,7 @@ export function Navbar() {
   const close = () => { setGroup(null); setOpen(false); };
 
   return (
-    <header ref={barRef} className="site-header fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl">
+    <header ref={barRef} className="site-header fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl [html[data-theme=light]_&]:[--shell-bg:rgba(251,250,246,0.92)] [html[data-theme=light]_&]:[--shell-panel:#fbfaf6] [html[data-theme=light]_&]:[--shell-border:rgba(20,20,18,0.1)] [html[data-theme=light]_&]:[--shell-fg:rgba(20,20,18,0.75)] [html[data-theme=light]_&]:[--shell-fg-hover:#141412] [html[data-theme=light]_&]:[--shell-hover-bg:rgba(20,20,18,0.05)] [html[data-theme=light]_&]:[--shell-muted:rgba(20,20,18,0.55)]">
       <a href="#main" className="skip-link">{SKIP[l]}</a>
       <Container className="flex h-16 items-center justify-between sm:h-20">
         <LogoContextMenu>
@@ -81,7 +81,7 @@ export function Navbar() {
                 aria-expanded={group === g.id}
                 aria-controls={`nav-${g.id}`}
                 onClick={() => setGroup(group === g.id ? null : g.id)}
-                className="nav-link inline-flex items-center gap-1 rounded-full px-4 py-2 font-mono text-sm"
+                className="nav-link inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium"
               >
                 {g.label[l]}
                 <svg viewBox="0 0 12 12" className={`size-3 transition-transform ${group === g.id ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M2 4.5l4 4 4-4" /></svg>
@@ -106,7 +106,7 @@ export function Navbar() {
             href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
-            className="hidden items-center rounded-md border border-brand-green/35 bg-brand-green/[0.07] px-4 py-2 font-mono text-xs font-medium text-brand-green transition-all hover:border-brand-green/60 hover:bg-brand-green/[0.12] md:inline-flex"
+            className="hidden items-center rounded-full bg-brand-green px-4 py-2 text-sm font-semibold text-[#0c0c14] transition-opacity hover:opacity-90 md:inline-flex"
             onClick={() => trackCta("navbar", "github")}
           >
             GitHub
@@ -131,7 +131,7 @@ export function Navbar() {
           <Container className="flex flex-col gap-4 py-4">
             {NAV_GROUPS.map((g) => (
               <div key={g.id}>
-                <p className="px-4 pb-1 font-mono text-xs uppercase tracking-widest nav-muted">{g.label[l]}</p>
+                <p className="px-4 pb-1 text-xs font-semibold nav-muted">{g.label[l]}</p>
                 <ul>
                   {g.items.map((it) => (
                     <li key={it.href}>
@@ -141,7 +141,7 @@ export function Navbar() {
                 </ul>
               </div>
             ))}
-            <a href={GITHUB_URL} target="_blank" rel="noreferrer" onClick={close} className="flex items-center justify-center rounded-md border border-brand-green/40 bg-brand-green/[0.08] px-5 py-3 font-mono text-sm font-medium text-brand-green">GitHub</a>
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer" onClick={close} className="flex items-center justify-center rounded-full bg-brand-green px-5 py-3 text-sm font-semibold text-[#0c0c14]">GitHub</a>
           </Container>
         </nav>
       )}

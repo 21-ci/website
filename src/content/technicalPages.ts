@@ -33,9 +33,13 @@ export interface PageEntry {
   title: string;
   summary: string;
   overview: string[];
+  /** Ordered steps of a flow, rendered as a numbered list. */
+  flow?: { title: string; steps: string[] };
   modules: PageModule[];
   /** Honest limits shown next to the claims. */
   limits?: string[];
+  /** Guidance on when another isolation boundary fits better. */
+  choose?: { title: string; items: string[] };
   sources: PageSource[];
   ctas: PageCta[];
 }
@@ -67,19 +71,48 @@ export const technicalPages: PageEntry[] = [
   {
     slug: "runtime",
     kind: "technical",
-    eyebrow: "Runtime",
-    title: "One binary that runs many tenants' functions",
+    eyebrow: "Runtime deep dive",
+    title: "Engineered for density",
     summary:
-      "21 Cloud Functions Runtime is a self-hosted, multi-tenant runtime written in Rust. Tenants deploy TypeScript or WASM and every service gets routes, schedules, queues and storage.",
+      "21 Cloud Functions Runtime is a self-hosted, multi-tenant runtime written in Rust. One process runs many tenants' functions, each task in its own V8 isolate or wasmtime instance, placed by a scheduler modelled on Go's.",
     overview: [
       "A single process, rt serve, runs TypeScript/JavaScript in V8 isolates (the Deno runtime) and WASM components (wasmtime, WASI 0.2). Each task gets a fresh isolate or instance; warm reuse is opt-in and never crosses a tenant, service and version boundary.",
+      "Density comes from not keeping a process per function: an idle service is database rows and files, and its code sits in RAM only while recently used. The price is a weaker wall than a container or microVM, covered below.",
       "You deploy with the 21ci CLI, the REST control API or an MCP endpoint for coding agents. The runtime is Apache-2.0 licensed.",
     ],
+    flow: {
+      title: "Execution flow of one HTTP request",
+      steps: [
+        "Accept and route: the ingress parses the request, matches a route and checks plan, access, ingress rules and quotas.",
+        "Task spec: headers are sanitised and the request becomes a task of kind deno or wasm.",
+        "Admission: if the service has a free slot the task is runnable; otherwise it waits in the service's FIFO queue and gets 503 queue_timeout only if the wait runs out. Capacity never returns 429.",
+        "Artifact lookup: the prepared bundle or pre-linked component comes from the cache tiers, or is built first.",
+        "Placement: the scheduler puts the task on a processor of its kind and a machine (OS thread) runs it.",
+        "Sandbox: a fresh isolate (from the base snapshot or a pool) or a fresh instance (from a pre-linked InstancePre) is created, the module loads and the handler runs, calling host functions for KV, SQL, blobs, fetch and calls.",
+        "Response: the head is sent first, then body chunks stream, up to 100 MB.",
+        "Teardown: the sandbox is disposed after the response (or kept, if warm reuse is on and it finished cleanly) and usage is recorded.",
+      ],
+    },
     modules: [
       {
-        title: "Two executors",
-        body: "Deno: a fresh V8 isolate per task with a frozen clock and Web APIs. WASM: a WASI 0.2 wasi:http component per task, built from Rust, JS via jco, or any language with a component toolchain.",
-        sources: [0, 2],
+        title: "Scheduler",
+        body: "Follows Go's GMP model: tasks run on processors (run slots with a local queue, one executor kind each) executed by machines (OS threads), with a sysmon thread for timeouts, limits, preemption, autoscaling and memory. Placement uses power-of-two choices with a global-queue fallback, and same-kind processors steal work. Idle processors can be re-kinded between Deno and WASM. Per-service concurrency is adaptive, and the max_density, balanced and min_latency profiles trade wait time against warm capacity.",
+        sources: [4, 5],
+      },
+      {
+        title: "V8 isolates (Deno executor)",
+        body: "V8 through deno_core with a trimmed set of web APIs: no Worker, SharedArrayBuffer, filesystem, raw socket, subprocess or FFI. Isolates are created from one base snapshot built into the binary and load a prepared bundle with its V8 code cache. Date.now() and performance.now() advance only at I/O and timer boundaries, which removes a high-resolution timer.",
+        sources: [2, 5],
+      },
+      {
+        title: "wasmtime components (WASM executor)",
+        body: "WASI Preview 2 components exporting wasi:http/incoming-handler, run on one shared wasmtime engine with a pooling allocator. wasi:filesystem is linked with no preopened directories and wasi:sockets with every address denied. Preemption uses epoch interruption every millisecond; threads and shared memory are refused at upload.",
+        sources: [5],
+      },
+      {
+        title: "Resource limits",
+        body: "Defaults for an HTTP task: 30 s wall time, 1,000 ms CPU, 128 MB memory, 10 MB request body, 100 MB streamed response and 50 outbound fetches. The plan's maximum caps every value. Violations map to 502 cpu_limit, 502 oom and 504 timeout.",
+        sources: [5],
       },
       {
         title: "Triggers",
@@ -87,22 +120,15 @@ export const technicalPages: PageEntry[] = [
         sources: [0, 3],
       },
       {
-        title: "State",
-        body: "KV with TTL, incr and cas; SQL on a SQLite database per service; blobs; durable objects with alarms; named locks; env vars and AES-GCM sealed secrets.",
-        sources: [0],
-      },
-      {
-        title: "Scheduler and limits",
-        body: "A Go-style scheduler with admission control, per-tenant fair queues, work stealing, CPU and wall-clock limits with preemption and a memory governor that follows the cgroup.",
-        sources: [0, 1],
-      },
-      {
-        title: "Builds and rollback",
-        body: "TypeScript is transpiled at deploy; npm: and jsr: imports resolve at build time and are pinned in rt.lock. Artifacts are content-addressed and rollback is one command.",
+        title: "State, builds and rollback",
+        body: "KV with TTL, incr and cas; SQL on a SQLite database per service; blobs; durable objects with alarms; named locks; AES-GCM sealed secrets. TypeScript is transpiled at deploy, npm: and jsr: imports are pinned in rt.lock, artifacts are content-addressed and rollback is one command.",
         sources: [0],
       },
     ],
     limits: [
+      "Isolation caveat: all tenants on a node share one process and one kernel. The boundary is the correctness of V8, wasmtime and the runtime's host functions; a V8 memory-safety bug is not contained by a second layer.",
+      "In this release the V8 sandbox is not enabled, there is no seccomp syscall filter or Landlock restriction, and the control plane, master key and tenant code share one process.",
+      "Do not mix mutually hostile tenants with sensitive operator data on one node. The docs name good fits: your own teams, one customer per node, or tenants whose code you review.",
       "Execution does not scale out: clusters are active-passive failover, not distributed execution.",
       "A service has one live version. Weighted traffic splits and canaries are planned, not shipped.",
       "OTLP trace export and S3 backends for artifacts and blobs are planned; local disk and Prometheus metrics are what exist today.",
@@ -112,11 +138,29 @@ export const technicalPages: PageEntry[] = [
       { label: "Status: not in this release", href: rtFile("docs/about/status.md") },
       { label: "Guest code reference", href: rtFile("docs/handlers.md") },
       { label: "Triggers", href: rtFile("docs/concepts/triggers.md") },
+      { label: "Scheduler and autoscaling", href: rtFile("docs/concepts/scheduler.md") },
+      { label: "Execution and isolation", href: rtFile("docs/concepts/execution.md") },
+      { label: "Request lifecycle", href: rtFile("docs/concepts/request-lifecycle.md") },
+      { label: "Isolation compared (containers, Firecracker microVMs, VPS)", href: rtFile("docs/concepts/isolation-compared.md") },
+      { label: "Security model: what is not there yet", href: rtFile("docs/concepts/security.md") },
+      { label: "Install the runtime", href: rtFile("docs/getting-started/install.md") },
+      { label: "Benchmark method", href: rtFile("docs/guides/benchmark-method.md") },
+      { label: "Benchmarks on this site", href: "/benchmarks" },
     ],
     ctas: [
-      { label: "Read the runtime docs", href: RT_DOCS, external: true },
-      { label: "Source on GitHub", href: RT_REPO, variant: "outline", external: true },
+      { label: "Install the runtime", href: rtFile("docs/getting-started/install.md"), external: true },
+      { label: "Benchmarks and method", href: "/benchmarks", variant: "outline" },
+      { label: "Read the runtime docs", href: RT_DOCS, variant: "outline", external: true },
     ],
+    choose: {
+      title: "When to use containers or VMs instead",
+      items: [
+        "Your code needs a native binary, a Python wheel with native extensions, a headless browser, ffmpeg or a database server: the runtime runs only JavaScript/TypeScript and WASI 0.2 components, with no filesystem, raw sockets or threads. Use containers.",
+        "Tenants are mutually hostile, or the code is untrusted and the node holds sensitive operator data: use Firecracker-style microVMs or a VPS, whose boundary is hardware virtualization rather than a shared process.",
+        "You need long-lived stateful processes or any Linux program: use containers or a VPS.",
+        "Many short, mostly idle functions from teams you trust, where per-process memory and start cost dominate: this runtime is built for that.",
+      ],
+    },
   },
   {
     slug: "console",
@@ -313,11 +357,11 @@ export const technicalPages: PageEntry[] = [
         label: "pricing.json",
         href: "https://github.com/21-ci/website/blob/main/src/content/pricing.json",
       },
-      { label: "Pricing section", href: "/#pricing" },
+      { label: "Pricing section", href: "/pricing" },
       { label: "Runtime license", href: rtFile("LICENSE") },
     ],
     ctas: [
-      { label: "Open the calculator", href: "/#pricing" },
+      { label: "Open the calculator", href: "/pricing" },
       callCta("pricing"),
     ],
   },

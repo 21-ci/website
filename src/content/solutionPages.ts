@@ -200,7 +200,7 @@ export const solutionPages: PageEntry[] = [
       { label: "Runtime license", href: rtFile("LICENSE") },
     ],
     ctas: [
-      { label: "See pricing", href: "/#pricing" },
+      { label: "See pricing", href: "/pricing" },
       callCta("cloud"),
       { label: "Runtime docs", href: RT_DOCS, variant: "outline", external: true },
     ],
