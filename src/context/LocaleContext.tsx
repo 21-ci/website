@@ -1,8 +1,10 @@
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   createContext,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -87,24 +89,24 @@ const SITE_ORIGIN = "https://21cloud.uz";
 
 const SEO_META: Record<LanguageCode, { title: string; description: string }> = {
   en: {
-    title: "21 Cloud — Cheap Serverless Hosting in Central Asia",
-    description: "Pay-as-you-go serverless and container hosting in Uzbekistan & Kazakhstan. Sub-10ms cold starts, 70% cheaper than AWS Lambda. No idle fees, no vendor lock-in.",
+    title: "21 Cloud — Cloud Infrastructure for Central Asia and Beyond",
+    description: "Cloud infrastructure for Uzbekistan, Kazakhstan and Frankfurt: serverless functions, containers and managed services on a platform you can run yourself. Pay for what runs, with no vendor lock-in.",
   },
   ru: {
-    title: "21 Cloud — Дешёвый Serverless-хостинг в Центральной Азии",
-    description: "Serverless и контейнерный хостинг в Узбекистане и Казахстане. Оплата только за реальное время выполнения — до 70% дешевле AWS Lambda. Без idle-платежей.",
+    title: "21 Cloud — облачная инфраструктура для Центральной Азии",
+    description: "Облачная инфраструктура в Узбекистане, Казахстане и Франкфурте: serverless-функции, контейнеры и управляемые сервисы на платформе, которую можно развернуть самостоятельно. Без vendor lock-in.",
   },
   uz: {
-    title: "21 Cloud — O'zbekistonda Arzon Serverless Hosting",
-    description: "O'zbekiston va Qozog'istonda serverless va konteyner hosting. Faqat ishlagan vaqt uchun to'lang — AWS Lambda'dan 70% arzon. Idle to'lovlarsiz.",
+    title: "21 Cloud — Markaziy Osiyo uchun bulutli infratuzilma",
+    description: "O'zbekiston, Qozog'iston va Frankfurtdagi bulutli infratuzilma: serverless funksiyalar, konteynerlar va boshqariladigan xizmatlar. Vendor lock-in yo'q.",
   },
   kz: {
-    title: "21 Cloud — Қазақстанда Арзан Serverless Хостинг",
-    description: "Өзбекстан мен Қазақстанда serverless және контейнер хостинг. Тек жұмыс істеген уақыт үшін төлеңіз — AWS Lambda-дан 70% арзан.",
+    title: "21 Cloud — Орталық Азияға арналған бұлттық инфрақұрылым",
+    description: "Өзбекстан, Қазақстан және Франкфурттағы бұлттық инфрақұрылым: serverless функциялар, контейнерлер және басқарылатын қызметтер. Vendor lock-in жоқ.",
   },
   de: {
-    title: "21 Cloud — Günstiges Serverless-Hosting in Zentralasien",
-    description: "Pay-as-you-go Serverless- und Container-Hosting in Usbekistan und Kasachstan. Bis zu 70% günstiger als AWS Lambda. Keine Leerlaufgebühren, kein Vendor-Lock-in.",
+    title: "21 Cloud — Cloud-Infrastruktur für Zentralasien",
+    description: "Cloud-Infrastruktur in Usbekistan, Kasachstan und Frankfurt: Serverless-Funktionen, Container und Managed Services. Kein Vendor-Lock-in.",
   },
 };
 
@@ -119,41 +121,51 @@ function setMeta(name: string, content: string, prop = false) {
   el.setAttribute("content", content);
 }
 
-function updateSEOHead(lang: LanguageCode) {
+/** Split a pathname into its (optional) locale prefix and the page path below it. */
+function splitPath(pathname: string): { prefix: LanguageCode | null; rest: string } {
+  const segs = pathname.split("/").filter(Boolean);
+  const prefix = segs.length && LANG_CODES.includes(segs[0] as LanguageCode) ? (segs[0] as LanguageCode) : null;
+  return { prefix, rest: (prefix ? segs.slice(1) : segs).join("/") };
+}
+
+/** Canonical URL path of a page in a language: EN unprefixed, others /<lang>/<page>. */
+function localizedPath(lang: LanguageCode, rest: string): string {
+  if (lang === "en") return `/${rest}`;
+  return rest ? `/${lang}/${rest}` : `/${lang}/`;
+}
+
+function updateSEOHead(lang: LanguageCode, rest: string) {
   const { title, description } = SEO_META[lang];
+  const url = `${SITE_ORIGIN}${localizedPath(lang, rest)}`;
   document.title = title;
   setMeta("description", description);
   setMeta("og:title", title, true);
   setMeta("og:description", description, true);
-  setMeta("og:url", `${SITE_ORIGIN}/${lang}/`, true);
+  setMeta("og:url", url, true);
   setMeta("twitter:title", title, true);
   setMeta("twitter:description", description, true);
 
-  // canonical
   let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonical) {
     canonical = document.createElement("link");
     canonical.rel = "canonical";
     document.head.appendChild(canonical);
   }
-  canonical.href = `${SITE_ORIGIN}/${lang}/`;
+  canonical.href = url;
 
-  // hreflang alternates
-  const langs: LanguageCode[] = ["en", "ru", "uz", "kz", "de"];
   const hreflangMap: Record<LanguageCode, string> = { en: "en", ru: "ru", uz: "uz", kz: "kk", de: "de" };
   document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
-  langs.forEach((l) => {
+  LANG_CODES.forEach((l) => {
     const link = document.createElement("link");
     link.rel = "alternate";
     link.setAttribute("hreflang", hreflangMap[l]);
-    link.href = `${SITE_ORIGIN}/${l}/`;
+    link.href = `${SITE_ORIGIN}${localizedPath(l, rest)}`;
     document.head.appendChild(link);
   });
-  // x-default
   const xdef = document.createElement("link");
   xdef.rel = "alternate";
   xdef.setAttribute("hreflang", "x-default");
-  xdef.href = `${SITE_ORIGIN}/en/`;
+  xdef.href = `${SITE_ORIGIN}${localizedPath("en", rest)}`;
   document.head.appendChild(xdef);
 }
 
@@ -174,10 +186,23 @@ function loadInitial(): LocaleState {
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<LocaleState>(loadInitial);
   const [rates, setRates] = useState<Rates>(FALLBACK_RATES);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadRates().then(setRates);
   }, []);
+
+  // Back/forward into a different language prefix switches the language.
+  useEffect(() => {
+    const { prefix } = splitPath(location.pathname);
+    if (!prefix) return;
+    setState((s) => {
+      if (s.language === prefix) return s;
+      const c = COUNTRIES.find((x) => x.code === LANG_TO_COUNTRY[prefix])!;
+      return { ...s, language: prefix, country: c.code, currency: c.defaultCurrency, region: c.defaultRegion };
+    });
+  }, [location.pathname]);
 
   useEffect(() => {
     try {
@@ -186,13 +211,27 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
     document.documentElement.lang = state.language;
-    // Sync language into URL path as /:lang/ (skip for /legal/* pages)
-    if (!window.location.pathname.startsWith("/legal")) {
-      window.history.replaceState(null, "", `/${state.language}/${window.location.search}${window.location.hash}`);
-    }
-    // Update canonical + hreflang links dynamically
-    updateSEOHead(state.language);
   }, [state]);
+
+  // Language changes rewrite the URL of the current page (prefixed or not),
+  // keeping its path, query and hash. A bare unprefixed load keeps its URL.
+  const langRef = useRef(state.language);
+  useEffect(() => {
+    if (langRef.current === state.language) return;
+    langRef.current = state.language;
+    const { pathname, search, hash } = location;
+    const { rest } = splitPath(pathname);
+    const trailing = rest && pathname.endsWith("/") ? "/" : "";
+    const next = `${localizedPath(state.language, rest)}${trailing}`;
+    if (next !== pathname) navigate(`${next}${search}${hash}`, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.language]);
+
+  // Head metadata tracks both the language and SPA navigation.
+  useEffect(() => {
+    updateSEOHead(state.language, splitPath(location.pathname).rest);
+  }, [state.language, location.pathname]);
+
 
   const value = useMemo<LocaleContextValue>(() => {
     const dict = DICTS[state.language];

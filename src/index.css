@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
 
@@ -195,3 +197,40 @@ html[data-theme="light"] h4 {
   }
   .s-reveal { opacity: 1; transform: none; }
 }
+
+/* ── Shell / navigation (dark default, light via data-theme) ─────────────── */
+:root {
+  --shell-border: rgba(255, 255, 255, 0.08);
+  --shell-bg: rgba(12, 12, 20, 0.78);
+  --shell-panel: #13131e;
+  --shell-fg: rgba(255, 255, 255, 0.7);
+  --shell-fg-hover: #fff;
+  --shell-hover-bg: rgba(255, 255, 255, 0.07);
+  --shell-muted: rgba(255, 255, 255, 0.45);
+}
+html[data-theme="light"] {
+  --shell-border: rgba(12, 12, 20, 0.1);
+  --shell-bg: rgba(255, 255, 255, 0.85);
+  --shell-panel: #fff;
+  --shell-fg: rgba(12, 12, 20, 0.72);
+  --shell-fg-hover: #0c0c14;
+  --shell-hover-bg: rgba(22, 139, 206, 0.08);
+  --shell-muted: rgba(12, 12, 20, 0.5);
+}
+.site-header { background: var(--shell-bg); border-color: var(--shell-border); }
+.site-footer, .site-footer .border-t { border-color: var(--shell-border); }
+.nav-panel { background: var(--shell-panel); border-color: var(--shell-border); }
+.nav-link { color: var(--shell-fg); transition: color .15s, background-color .15s; }
+.nav-link:hover { color: var(--shell-fg-hover); background-color: var(--shell-hover-bg); }
+.site-footer .nav-link:hover { background: transparent; }
+.nav-muted { color: var(--shell-muted); }
+.nav-burger { border-color: var(--shell-border); color: var(--shell-fg-hover); }
+:where(a, button, textarea, input, select):focus-visible {
+  outline: 2px solid #168BCE;
+  outline-offset: 2px;
+}
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 60;
+  padding: .5rem 1rem; border-radius: .5rem; background: #168BCE; color: #fff;
+}
+.skip-link:focus { top: .75rem; }

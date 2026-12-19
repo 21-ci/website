@@ -1,94 +1,122 @@
+import { useState } from "react";
 import { Container } from "../ui/Container";
-import { FeatureItem } from "../ui/FeatureItem";
-import { HeroCLI } from "../ui/HeroCLI";
+import { ButtonLink } from "../ui/Button";
+import { Logo } from "../ui/Logo";
 import { useLocale } from "../../context/LocaleContext";
 import { GITHUB_URL } from "../../content/links";
 import { trackCta } from "../../lib/analytics";
 
-const FEATURE_ICONS = [
-  <svg key="deploy" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="size-5">
-    <path d="M10 16V5M6 9l4-4 4 4" /><path d="M4 17h12" />
-  </svg>,
-  <svg key="cost" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="size-5">
-    <path d="M3 8.5V4.5a1 1 0 011-1h4a1 1 0 01.7.3l7 7a1 1 0 010 1.4l-4 4a1 1 0 01-1.4 0l-7-7A1 1 0 013 8.5z" />
-    <circle cx="6.5" cy="7.5" r="1" fill="currentColor" stroke="none" />
-  </svg>,
-  <svg key="speed" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="size-5">
-    <path d="M11.5 2L6 11h6l-3.5 7 9-11h-6l4-5z" />
-  </svg>,
-];
+type Lang = "en" | "ru" | "uz";
+
+const DEFAULT_SNIPPET = `export default async function (req: Request): Promise<Response> {
+  return Response.json({ hello: "world", platform: "21 Cloud" });
+}
+`;
+
+const COPY: Record<Lang, {
+  badge: string; title: string; accent: string; sub: string; trust: string[];
+  editor: string; preview: string; previewNote: string; reset: string;
+  playground: string; selfHost: string; github: string;
+}> = {
+  en: {
+    badge: "OPEN-SOURCE SERVERLESS INFRASTRUCTURE",
+    title: "Run more.", accent: "On less.",
+    sub: "21 Cloud is an open-source serverless runtime. Ship a handler, get an HTTP endpoint, and use it hosted or self-hosted.",
+    trust: ["Open source", "Self-hostable", "Hosted option"],
+    editor: "Editable snippet", preview: "Preview",
+    previewNote: "Illustrative preview of the snippet, not executed code or a live deployment.",
+    reset: "Reset", playground: "Open playground", selfHost: "Self-host", github: "GitHub",
+  },
+  ru: {
+    badge: "OPEN-SOURCE SERVERLESS-ИНФРАСТРУКТУРА",
+    title: "Больше задач.", accent: "Меньше ресурсов.",
+    sub: "21 Cloud — open-source serverless-рантайм. Отправьте обработчик, получите HTTP-endpoint и используйте облачную версию или self-hosting.",
+    trust: ["Open source", "Self-hosting", "Облачная версия"],
+    editor: "Редактируемый пример", preview: "Превью",
+    previewNote: "Иллюстративное превью фрагмента: код не выполняется, это не живой деплой.",
+    reset: "Сбросить", playground: "Открыть playground", selfHost: "Self-hosting", github: "GitHub",
+  },
+  uz: {
+    badge: "OPEN-SOURCE SERVERLESS INFRATUZILMA",
+    title: "Ko'proq ishlang.", accent: "Kamroq resurs bilan.",
+    sub: "21 Cloud — open-source serverless runtime. Handler yuboring, HTTP endpoint oling va hosted yoki self-hosted ishlating.",
+    trust: ["Open source", "Self-hosting", "Hosted variant"],
+    editor: "Tahrirlanadigan namuna", preview: "Ko'rinish",
+    previewNote: "Namunaning tasviriy ko'rinishi: kod bajarilmaydi, jonli deploy emas.",
+    reset: "Tiklash", playground: "Playground'ni ochish", selfHost: "Self-hosting", github: "GitHub",
+  },
+};
 
 export function Hero() {
-  const { dict } = useLocale();
-  const hero = dict.hero;
+  const { language } = useLocale();
+  const t = COPY[(language as Lang) in COPY ? (language as Lang) : "en"];
+  const [code, setCode] = useState(DEFAULT_SNIPPET);
+
+  // Preview echoes the Response.json argument, purely illustrative.
+  const match = code.match(/Response\.json\(([\s\S]*)\)\s*;/);
+  const out = match ? match[1].trim() : "";
 
   return (
-    <section id="hero" className="relative pt-32 pb-20 sm:pt-40 sm:pb-28">
-      <Container>
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-16">
-
-          {/* Left: headline + features + CTAs */}
+    <section id="hero" className="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_20%_0%,rgba(22,139,206,0.18),transparent),radial-gradient(40%_40%_at_90%_30%,rgba(73,185,80,0.12),transparent)]" />
+      <Container className="relative">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
-            {/* Terminal-style status badge */}
-            <div className="mb-6 animate-fade-up inline-flex items-center gap-2.5 rounded-md border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-white/45">
-              <span className="relative flex size-1.5 shrink-0">
-                <span className="badge-ping absolute inline-flex h-full w-full rounded-full bg-brand-green opacity-60" />
-                <span className="relative inline-flex size-1.5 rounded-full bg-brand-green" />
-              </span>
-              {hero.badge}
+            <div className="mb-6 inline-flex items-center gap-2.5 rounded-md border border-[#168BCE]/30 bg-[#168BCE]/10 px-3 py-1.5 font-mono text-xs text-[#168BCE] dark:text-[#5bb6ea]">
+              <Logo className="h-4 w-auto" />
+              {t.badge}
             </div>
-
-            <h1 className="max-w-xl animate-fade-up text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
-              <span className="block text-white">{hero.titlePrefix}</span>
-              <span className="block gradient-text-hero">{hero.titleSuffix}</span>
+            <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-ink dark:text-white sm:text-5xl lg:text-6xl">
+              <span className="block">{t.title}</span>
+              <span className="block">{t.accent}</span>
             </h1>
-
-            <p
-              className="mt-6 max-w-lg text-base leading-relaxed animate-fade-up text-white/55 sm:text-lg"
-              style={{ animationDelay: "150ms" }}
-            >
-              {hero.subtitle}
-            </p>
-
-            <ul className="mt-8 space-y-3.5">
-              {hero.features.map((f, i) => (
-                <FeatureItem key={f.lead} lead={f.lead} text={f.text} index={i} icon={FEATURE_ICONS[i]} />
-              ))}
-            </ul>
-
-            <div
-              className="mt-10 flex flex-col gap-3 animate-fade-up sm:flex-row sm:items-center"
-              style={{ animationDelay: "400ms" }}
-            >
-              {/* Primary: bracket-style terminal button */}
-              <a
-                href="#waitlist"
-                className="inline-flex items-center justify-center rounded-md border border-brand-green/40 bg-brand-green/[0.08] px-5 py-3 font-mono text-sm font-medium text-brand-green transition-all hover:border-brand-green/70 hover:bg-brand-green/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/50"
-                onClick={() => trackCta("hero", "waitlist")}
-              >
-                [ {hero.ctaPrimary} ]
-              </a>
-              {/* Secondary: plain text link */}
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-ink/70 dark:text-white/60 sm:text-lg">{t.sub}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <ButtonLink href="/playground" size="lg" onClick={() => trackCta("hero", "playground")}>{t.playground}</ButtonLink>
+              <ButtonLink href="/self-hosting" variant="outline" size="lg" onClick={() => trackCta("hero", "self_hosting")}>{t.selfHost}</ButtonLink>
               <a
                 href={GITHUB_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-md border border-white/10 px-5 py-3 font-mono text-sm text-white/50 transition-all hover:border-white/20 hover:text-white/80"
+                className="px-3 py-2 font-mono text-sm text-ink/60 transition-colors hover:text-[#168BCE] dark:text-white/55 dark:hover:text-[#49B950]"
                 onClick={() => trackCta("hero", "view_github")}
               >
-                {hero.ctaSecondary} →
+                {t.github} →
               </a>
             </div>
-
-            <p className="mt-6 font-mono text-xs text-white/30">{hero.footnote}</p>
+            <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-ink/60 dark:text-white/60">
+              {t.trust.map((x) => (
+                <li key={x} className="flex items-center gap-1.5"><span aria-hidden className="text-[#49B950]">✓</span>{x}</li>
+              ))}
+            </ul>
           </div>
 
-          {/* Right: interactive CLI demo - desktop only */}
-          <div className="hidden lg:block">
-            <HeroCLI />
+          <div className="overflow-hidden rounded-xl border border-ink/10 bg-white shadow-xl dark:border-white/10 dark:bg-ink-soft">
+            <div className="flex items-center justify-between border-b border-ink/10 px-4 py-2.5 font-mono text-xs text-ink/50 dark:border-white/10 dark:text-white/45">
+              <span>{t.editor} · handler.ts</span>
+              <button type="button" onClick={() => setCode(DEFAULT_SNIPPET)} className="rounded px-2 py-0.5 hover:text-[#168BCE]">{t.reset}</button>
+            </div>
+            <textarea
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              spellCheck={false}
+              aria-label={t.editor}
+              rows={6}
+              className="block w-full resize-none bg-transparent p-4 font-mono text-[13px] leading-relaxed text-ink outline-none focus-visible:ring-2 focus-visible:ring-[#168BCE]/50 dark:text-white/90"
+            />
+            <div className="border-t border-ink/10 bg-[#168BCE]/[0.06] px-4 py-3 dark:border-white/10">
+              <div className="flex items-center gap-2 font-mono text-xs">
+                <span className="rounded bg-[#49B950]/15 px-1.5 py-0.5 font-semibold uppercase tracking-wide text-[#2f8a36] dark:text-[#49B950]">{t.preview}</span>
+                <span className="text-ink/40 dark:text-white/35">GET /</span>
+              </div>
+              <pre className="mt-2 min-h-5 font-mono text-sm text-ink dark:text-white">{out}</pre>
+              <p className="mt-1 text-xs text-ink/50 dark:text-white/40">{t.previewNote}</p>
+            </div>
           </div>
         </div>
       </Container>
     </section>
   );
 }
+
+export default Hero;

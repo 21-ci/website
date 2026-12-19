@@ -1,25 +1,45 @@
+import { Link } from "react-router-dom";
 import { Container } from "../ui/Container";
 import { Logo } from "../ui/Logo";
 import { useLocale } from "../../context/LocaleContext";
 import { TOS_URL, TOS_URL_LABEL } from "../../content/contacts";
+import { GITHUB_URL } from "../../content/links";
+import { NAV_GROUPS, navLang } from "./navData";
 
 export function Footer() {
-  const { dict } = useLocale();
+  const { dict, language } = useLocale();
+  const l = navLang(language);
   const f = dict.footer;
 
   return (
-    <footer className="border-t border-white/10 py-10">
+    <footer className="site-footer border-t py-10">
       <Container>
-        <p className="text-xs leading-relaxed text-white/45 sm:text-sm">
+        <div className="grid grid-cols-2 gap-8 pb-8 sm:grid-cols-4">
+          {NAV_GROUPS.map((g) => (
+            <nav key={g.id} aria-label={g.label[l]}>
+              <h2 className="font-mono text-xs uppercase tracking-widest nav-muted">{g.label[l]}</h2>
+              <ul className="mt-3 space-y-2">
+                {g.items.map((it) => (
+                  <li key={it.href}><Link to={it.href} className="nav-link text-sm">{it.label[l]}</Link></li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <nav aria-label="Open source">
+            <h2 className="font-mono text-xs uppercase tracking-widest nav-muted">Open source</h2>
+            <ul className="mt-3 space-y-2">
+              <li><a href={GITHUB_URL} target="_blank" rel="noreferrer" className="nav-link text-sm">GitHub</a></li>
+            </ul>
+          </nav>
+        </div>
+        <p className="nav-muted border-t pt-6 text-xs leading-relaxed sm:text-sm">
           {f.sharing} {f.registration} {f.proof} {f.publicOffer}
         </p>
-        <div className="mt-8 flex flex-col items-start gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col items-start gap-4 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Logo className="h-7 w-auto" />
-          <p className="text-xs text-white/45">
+          <p className="nav-muted text-xs">
             {f.tosBefore}
-            <a href={TOS_URL} className="underline-offset-4 hover:underline text-white/70">
-              {TOS_URL_LABEL}
-            </a>
+            <a href={TOS_URL} className="nav-link underline-offset-4 hover:underline">{TOS_URL_LABEL}</a>
           </p>
         </div>
       </Container>
