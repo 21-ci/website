@@ -15,6 +15,9 @@ import { Footer } from "./components/sections/Footer";
 import { SectionDivider } from "./components/ui/SectionDivider";
 import { Container } from "./components/ui/Container";
 import { ButtonLink } from "./components/ui/Button";
+import ResourcesPage from "./pages/ResourcesPage";
+import TemplatesPage from "./pages/TemplatesPage";
+import DemoAdmin from "./pages/DemoAdmin";
 import { TermsOfService } from "./pages/TermsOfService";
 import { navLang } from "./components/sections/navData";
 
@@ -22,6 +25,9 @@ const LANGS = ["en", "ru", "uz", "kz", "de"];
 /** Product routes served by ProductPage (slug derived from the path). */
 const PRODUCT_SLUGS = ["runtime", "console", "self-hosting", "providers", "embedded", "edge", "cloud", "pricing", "security", "docs"];
 /** "" = default locale (no prefix). */
+const RESOURCE_PATHS = ["/blog", "/blog/:slug", "/changelog", "/roadmap", "/about", "/contact", "/legal", "/status"];
+const TEMPLATE_PATHS = ["/templates", "/templates/:slug"];
+const DEMO_ENABLED = import.meta.env.VITE_PUBLIC_DEMO_ENABLED === "true";
 const PREFIXES = ["", ...LANGS.map((l) => `/${l}`)];
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -86,6 +92,15 @@ export default function App() {
               <Route key={`${p}/download`} path={`${p}/download`} element={<Shell><EvidencePage /></Shell>} />,
               <Route key={`${p}/benchmarks`} path={`${p}/benchmarks`} element={<Shell><EvidencePage /></Shell>} />,
               <Route key={`${p}/legal/tos`} path={`${p}/legal/tos`} element={<TermsOfService />} />,
+              ...RESOURCE_PATHS.map((r) => (
+                <Route key={`${p}${r}`} path={`${p}${r}`} element={<Shell><ResourcesPage /></Shell>} />
+              )),
+              ...TEMPLATE_PATHS.map((r) => (
+                <Route key={`${p}${r}`} path={`${p}${r}`} element={<Shell><TemplatesPage /></Shell>} />
+              )),
+              ...(DEMO_ENABLED
+                ? [<Route key={`${p}/demo-admin`} path={`${p}/demo-admin`} element={<DemoAdmin />} />]
+                : []),
               ...PRODUCT_SLUGS.map((slug) => (
                 <Route key={`${p}/${slug}`} path={`${p}/${slug}`} element={<Shell><ProductPage /></Shell>} />
               )),

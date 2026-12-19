@@ -39,6 +39,13 @@ export const NAV_GROUPS: NavGroup[] = [
     label: i("Resources", "Ресурсы", "Resurslar"),
     items: [
       { href: "/benchmarks", label: i("Benchmarks", "Бенчмарки", "Benchmarklar") },
+      { href: "/templates", label: i("Templates", "Шаблоны", "Shablonlar") },
+      { href: "/blog", label: i("Blog", "Блог", "Blog") },
+      { href: "/changelog", label: i("Changelog", "Список изменений", "O'zgarishlar") },
+      { href: "/roadmap", label: i("Roadmap", "Дорожная карта", "Yo'l xaritasi") },
+      { href: "/status", label: i("Status", "Статус", "Holat") },
+      { href: "/about", label: i("About", "О нас", "Biz haqimizda") },
+      { href: "/contact", label: i("Contact", "Контакты", "Aloqa") },
       { href: "/security", label: i("Security", "Безопасность", "Xavfsizlik") },
     ],
   },
