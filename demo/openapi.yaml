@@ -1,0 +1,442 @@
+openapi: 3.1.0
+info:
+  title: 21cloud Demo Gateway
+  version: 1.0.0
+  description: |
+    Canonical contract for the public demo gateway. This document is a contract only;
+    it does not claim any implementation or execution exists.
+
+    Rules:
+    * Only fixed, reviewed, immutable templates can be deployed. Clients choose a
+      `templateId` from `GET /templates`; no code, image, env or config is accepted.
+    * Admission caps (global active sessions, per-IP active sessions, per-IP creation
+      rate) are checked up front in `POST /sessions`, before any deployment work.
+    * Session TTL is 30 minutes (`sessionTtlSeconds: 1800`), absolute from creation,
+      not extended by activity (only by the one-time owner extension). Expiry deletes the deployment.
+    * The first setup binds ownership: the creating browser receives a `demo_setup`
+      cookie, and `POST /sessions/{sessionId}/owner` may succeed exactly once with it.
+      Afterwards only login (`demo_session` cookie) authenticates the owner.
+    * Cookies are `HttpOnly; Secure; SameSite=Strict; Path=/demo/api/v1`. All
+      state-changing browser requests MUST send an `Origin` header equal to the demo
+      origin; otherwise `origin_forbidden` (403).
+    * No response ever contains a password, Telegram bot token, webhook secret,
+      cookie value, or operator/infrastructure credential. Secrets are write-only.
+    * The owner may extend the session once via `POST /sessions/{sessionId}/extend`,
+      which atomically adds exactly 86400 seconds to the original, still-unexpired
+      `expiresAt`. An expired session is never revived (410); a repeat is 409
+      (`already_extended`). `extended` and `expiresAt` reflect the result.
+servers:
+  - url: https://demo.21cloud.example/demo/api/v1
+tags:
+  - name: templates
+  - name: sessions
+  - name: auth
+  - name: telegram
+  - name: ingress
+paths:
+  /templates:
+    get:
+      tags: [templates]
+      operationId: listTemplates
+      summary: List fixed reviewed templates
+      security: []
+      responses:
+        '200':
+          description: Approved templates.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [templates]
+                properties:
+                  templates:
+                    type: array
+                    items: { $ref: '#/components/schemas/Template' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /sessions:
+    post:
+      tags: [sessions]
+      operationId: createSession
+      summary: Admit a demo session and deploy an approved template
+      description: |
+        Checks caps first. On success returns 201 with a `demo_setup` cookie that
+        binds the creating browser as prospective owner.
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSessionRequest' }
+      responses:
+        '201':
+          description: Session admitted.
+          headers:
+            Set-Cookie:
+              description: "`demo_setup` (Max-Age <= 1800)."
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/QuotaOrRate' }
+        '503': { $ref: '#/components/responses/QuotaOrRate' }
+  /sessions/{sessionId}:
+    parameters:
+      - { $ref: '#/components/parameters/SessionId' }
+    get:
+      tags: [sessions]
+      operationId: getSession
+      summary: Session and deployment status
+      security: [{ ownerCookie: [] }]
+      responses:
+        '200':
+          description: Current status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [sessions]
+      operationId: deleteSession
+      summary: Owner deletes the session and its deployment
+      description: Idempotent for the owner while the session exists; clears cookies.
+      security: [{ ownerCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      responses:
+        '204':
+          description: Deleted; deployment teardown scheduled.
+          headers:
+            Set-Cookie: { description: Clears cookies., schema: { type: string } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /sessions/{sessionId}/extend:
+    parameters:
+      - { $ref: '#/components/parameters/SessionId' }
+    post:
+      tags: [sessions]
+      operationId: extendSession
+      summary: Owner extends the session once by 86400 seconds
+      description: |
+        Owner-only (`demo_session` cookie). Atomically adds exactly 86400 seconds to
+        the original `expiresAt` if the session has not expired and was not yet
+        extended. No request body. Never revives an expired session.
+      security: [{ ownerCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      responses:
+        '200':
+          description: Extended; `extended` is true and `expiresAt` is the original plus 86400 seconds.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [extended, expiresAt]
+                properties:
+                  extended: { type: boolean, const: true }
+                  expiresAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409':
+          description: Already extended (`already_extended`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '410':
+          description: Session expired (`session_expired`); not revived.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /sessions/{sessionId}/owner:
+    parameters:
+      - { $ref: '#/components/parameters/SessionId' }
+    post:
+      tags: [auth]
+      operationId: setupOwner
+      summary: First setup; binds the owner exactly once
+      security: [{ setupCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordRequest' }
+      responses:
+        '204':
+          description: Owner bound; `demo_setup` is consumed and `demo_session` is set.
+          headers:
+            Set-Cookie: { description: "Sets `demo_session`, clears `demo_setup`.", schema: { type: string } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
+  /sessions/{sessionId}/login:
+    parameters:
+      - { $ref: '#/components/parameters/SessionId' }
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Owner login after setup
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordRequest' }
+      responses:
+        '204':
+          description: Authenticated; `demo_session` set; never outlives the session TTL.
+          headers:
+            Set-Cookie: { schema: { type: string } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /sessions/{sessionId}/logout:
+    parameters:
+      - { $ref: '#/components/parameters/SessionId' }
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Invalidate the login cookie (session and deployment remain)
+      security: [{ ownerCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      responses:
+        '204':
+          description: Logged out.
+          headers:
+            Set-Cookie: { description: Clears `demo_session`., schema: { type: string } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /sessions/{sessionId}/telegram:
+    parameters:
+      - { $ref: '#/components/parameters/SessionId' }
+    put:
+      tags: [telegram]
+      operationId: configureTelegram
+      summary: Set the owner's Telegram bot token and register the webhook
+      description: |
+        The token is write-only: stored encrypted, never returned or logged. The
+        gateway registers the webhook at its own ingress URL with a generated secret
+        token; neither the URL secret nor the token appears in any response.
+      security: [{ ownerCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TelegramRequest' }
+      responses:
+        '200':
+          description: Webhook registered.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TelegramStatus' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [telegram]
+      operationId: removeTelegram
+      summary: Delete stored token and webhook
+      security: [{ ownerCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      responses:
+        '204': { description: Removed. }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /ingress/telegram/{sessionId}:
+    parameters:
+      - { $ref: '#/components/parameters/SessionId' }
+    post:
+      tags: [ingress]
+      operationId: telegramIngress
+      summary: Telegram webhook ingress
+      description: |
+        Called by Telegram only. Authenticated by the secret-token header, compared in
+        constant time; no cookie or Origin applies. Unauthenticated or unknown-session
+        calls get the same generic 404 to avoid enumeration. Body is forwarded to the
+        session's immutable deployment and not echoed.
+      security: [{ telegramSecret: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true, description: Telegram Update. }
+      responses:
+        '200': { description: Accepted. }
+        '404': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    setupCookie:
+      type: apiKey
+      in: cookie
+      name: demo_setup
+    ownerCookie:
+      type: apiKey
+      in: cookie
+      name: demo_session
+    telegramSecret:
+      type: apiKey
+      in: header
+      name: X-Telegram-Bot-Api-Secret-Token
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Must equal the demo origin, else `origin_forbidden`.
+      schema: { type: string, format: uri }
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema: { type: string, pattern: '^ses_[A-Za-z0-9_-]{22,64}$' }
+  responses:
+    Error:
+      description: Error.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Rate limited.
+      headers:
+        Retry-After: { schema: { type: integer, minimum: 1 } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    QuotaOrRate:
+      description: Admission refused up front (429 per-IP, 503 global capacity).
+      headers:
+        Retry-After: { schema: { type: integer, minimum: 1 } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Template:
+      type: object
+      required: [id, name, description, digest]
+      properties:
+        id: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,62}$' }
+        name: { type: string }
+        description: { type: string }
+        digest:
+          type: string
+          pattern: '^sha256:[a-f0-9]{64}$'
+          description: Reviewed immutable artifact digest.
+    CreateSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [templateId]
+      properties:
+        templateId: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,62}$' }
+    PasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [username, password]
+      properties:
+        username: { type: string, pattern: '^[a-zA-Z0-9_-]{3,40}$', minLength: 3, maxLength: 40 }
+        password: { type: string, format: password, minLength: 12, maxLength: 128, writeOnly: true }
+    TelegramRequest:
+      type: object
+      additionalProperties: false
+      required: [botToken]
+      properties:
+        botToken:
+          type: string
+          format: password
+          writeOnly: true
+          pattern: '^[0-9]{5,16}:[A-Za-z0-9_-]{30,50}$'
+    TelegramStatus:
+      type: object
+      required: [configured, webhookActive]
+      properties:
+        configured: { type: boolean }
+        webhookActive: { type: boolean }
+        botUsername: { type: [string, 'null'] }
+    Session:
+      type: object
+      required: [id, templateId, state, ownerBound, createdAt, expiresAt, sessionTtlSeconds, telegram, extended, quota]
+      properties:
+        id: { type: string }
+        templateId: { type: string }
+        templateDigest: { type: string, pattern: '^sha256:[a-f0-9]{64}$' }
+        state:
+          type: string
+          enum: [provisioning, awaiting_owner_setup, ready, failed, deleting, expired]
+        ownerBound: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time, description: createdAt + 30 minutes, plus 86400 seconds once extended. }
+        sessionTtlSeconds: { type: integer, const: 1800 }
+        telegram: { $ref: '#/components/schemas/TelegramStatus' }
+        extended: { type: boolean, description: True once the one-time extension was applied. }
+        quota:
+          $ref: '#/components/schemas/Quota'
+    Quota:
+      type: object
+      required: [ipActive, ipActiveLimit]
+      properties:
+        ipActive: { type: integer, minimum: 0 }
+        ipActiveLimit: { type: integer, minimum: 1 }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - invalid_request
+                - unknown_template
+                - origin_forbidden
+                - unauthenticated
+                - invalid_credentials
+                - owner_already_bound
+                - owner_not_bound
+                - setup_forbidden
+                - session_not_found
+                - session_expired
+                - already_extended
+                - telegram_token_invalid
+                - telegram_unavailable
+                - telegram_already_configured
+                - payload_too_large
+                - ip_quota_exceeded
+                - global_capacity_exceeded
+                - rate_limited
+                - deployment_unavailable
+            message: { type: string, description: Human-readable; never contains secrets. }
+            retryAfterSeconds: { type: [integer, 'null'], minimum: 1 }
+      description: |
+        Status mapping: 400 invalid_request|unknown_template|telegram_token_invalid;
+        401 unauthenticated|invalid_credentials; 403 origin_forbidden|setup_forbidden;
+        404 session_not_found; 409 owner_already_bound|owner_not_bound|telegram_already_configured;
+        410 session_expired; 413 payload_too_large; 429 ip_quota_exceeded|rate_limited;
+        502 telegram_unavailable; 503 global_capacity_exceeded|deployment_unavailable.
