@@ -134,7 +134,22 @@ function localizedPath(lang: LanguageCode, rest: string): string {
   return rest ? `/${lang}/${rest}` : `/${lang}/`;
 }
 
-function updateSEOHead(lang: LanguageCode, rest: string) {
+/** Pages with translated content; every other page is English-only. */
+const LOCALIZED_PAGES = new Set([""]);
+const KNOWN_PAGES = new Set([
+  "", "runtime", "console", "self-hosting", "providers", "embedded", "edge", "cloud", "pricing", "security", "docs",
+  "playground", "ai", "download", "benchmarks", "blog", "changelog", "roadmap", "about", "contact", "legal", "status",
+  "templates", "legal/tos", "demo-admin",
+]);
+
+function isKnownPage(rest: string): boolean {
+  if (KNOWN_PAGES.has(rest)) return true;
+  return /^(blog|templates)\/[^/]+$/.test(rest);
+}
+
+function updateSEOHead(pageLang: LanguageCode, rest: string) {
+  // English-only pages canonicalize to the unprefixed EN URL whatever the UI language.
+  const lang: LanguageCode = LOCALIZED_PAGES.has(rest) ? pageLang : "en";
   const { title, description } = SEO_META[lang];
   const url = `${SITE_ORIGIN}${localizedPath(lang, rest)}`;
   document.title = title;
@@ -144,6 +159,9 @@ function updateSEOHead(lang: LanguageCode, rest: string) {
   setMeta("og:url", url, true);
   setMeta("twitter:title", title, true);
   setMeta("twitter:description", description, true);
+
+  if (rest === "demo-admin" || !isKnownPage(rest)) setMeta("robots", "noindex, nofollow");
+  else document.querySelector('meta[name="robots"]')?.remove();
 
   let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonical) {
@@ -155,7 +173,8 @@ function updateSEOHead(lang: LanguageCode, rest: string) {
 
   const hreflangMap: Record<LanguageCode, string> = { en: "en", ru: "ru", uz: "uz", kz: "kk", de: "de" };
   document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
-  LANG_CODES.forEach((l) => {
+  const alternates = LOCALIZED_PAGES.has(rest) ? LANG_CODES : (["en"] as LanguageCode[]);
+  alternates.forEach((l) => {
     const link = document.createElement("link");
     link.rel = "alternate";
     link.setAttribute("hreflang", hreflangMap[l]);

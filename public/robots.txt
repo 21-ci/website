@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /demo-admin
+Disallow: /demo/api
+Disallow: /*/demo-admin
+Disallow: /*/demo/api
 
 Sitemap: https://21cloud.uz/sitemap.xml

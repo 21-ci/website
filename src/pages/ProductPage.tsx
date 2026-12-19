@@ -76,6 +76,22 @@ export function ProductPage({ slug }: { slug?: string } = {}) {
         </div>
       </Container>
 
+      {entry.slug === "console" && (
+        <Container as="section" id="screenshot" className="py-10">
+          <figure className="max-w-5xl">
+            <img
+              src="/console-overview.png"
+              alt="21cloud console overview page in light theme showing the runtime summary"
+              loading="lazy"
+              className="w-full rounded-2xl border border-white/10"
+            />
+            <figcaption className="mt-3 text-sm text-white/60">
+              The 21cloud console overview, captured from the running console.
+            </figcaption>
+          </figure>
+        </Container>
+      )}
+
       <Container as="section" id="modules" className="py-10">
         <h2 className="text-2xl font-semibold tracking-tight">What is in it</h2>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">

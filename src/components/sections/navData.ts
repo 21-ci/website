@@ -32,6 +32,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/playground", label: i("Playground", "Playground", "Playground") },
       { href: "/docs", label: i("Docs", "Документация", "Hujjatlar") },
       { href: "/download", label: i("Downloads", "Загрузки", "Yuklab olish") },
+      { href: "/ai", label: i("AI & MCP", "AI и MCP", "AI va MCP") },
+      { href: "/templates", label: i("Templates", "Шаблоны", "Shablonlar") },
     ],
   },
   {
@@ -39,7 +41,6 @@ export const NAV_GROUPS: NavGroup[] = [
     label: i("Resources", "Ресурсы", "Resurslar"),
     items: [
       { href: "/benchmarks", label: i("Benchmarks", "Бенчмарки", "Benchmarklar") },
-      { href: "/templates", label: i("Templates", "Шаблоны", "Shablonlar") },
       { href: "/blog", label: i("Blog", "Блог", "Blog") },
       { href: "/changelog", label: i("Changelog", "Список изменений", "O'zgarishlar") },
       { href: "/roadmap", label: i("Roadmap", "Дорожная карта", "Yo'l xaritasi") },

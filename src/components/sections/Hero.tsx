@@ -9,7 +9,7 @@ import { trackCta } from "../../lib/analytics";
 type Lang = "en" | "ru" | "uz";
 
 const DEFAULT_SNIPPET = `export default async function (req: Request): Promise<Response> {
-  return Response.json({ hello: "world", platform: "21 Cloud" });
+  return Response.json({ message: "Hello, world!", platform: "21 Cloud" });
 }
 `;
 
@@ -22,7 +22,7 @@ const COPY: Record<Lang, {
     badge: "OPEN-SOURCE SERVERLESS INFRASTRUCTURE",
     title: "Run more.", accent: "On less.",
     sub: "21 Cloud is an open-source serverless runtime. Ship a handler, get an HTTP endpoint, and use it hosted or self-hosted.",
-    trust: ["Open source", "Self-hostable", "Hosted option"],
+    trust: ["Open source", "Apache 2.0", "Built with Rust"],
     editor: "Editable snippet", preview: "Preview",
     previewNote: "Illustrative preview of the snippet, not executed code or a live deployment.",
     reset: "Reset", playground: "Open playground", selfHost: "Self-host", github: "GitHub",
@@ -31,7 +31,7 @@ const COPY: Record<Lang, {
     badge: "OPEN-SOURCE SERVERLESS-ИНФРАСТРУКТУРА",
     title: "Больше задач.", accent: "Меньше ресурсов.",
     sub: "21 Cloud — open-source serverless-рантайм. Отправьте обработчик, получите HTTP-endpoint и используйте облачную версию или self-hosting.",
-    trust: ["Open source", "Self-hosting", "Облачная версия"],
+    trust: ["Open source", "Apache 2.0", "Built with Rust"],
     editor: "Редактируемый пример", preview: "Превью",
     previewNote: "Иллюстративное превью фрагмента: код не выполняется, это не живой деплой.",
     reset: "Сбросить", playground: "Открыть playground", selfHost: "Self-hosting", github: "GitHub",
@@ -40,7 +40,7 @@ const COPY: Record<Lang, {
     badge: "OPEN-SOURCE SERVERLESS INFRATUZILMA",
     title: "Ko'proq ishlang.", accent: "Kamroq resurs bilan.",
     sub: "21 Cloud — open-source serverless runtime. Handler yuboring, HTTP endpoint oling va hosted yoki self-hosted ishlating.",
-    trust: ["Open source", "Self-hosting", "Hosted variant"],
+    trust: ["Open source", "Apache 2.0", "Built with Rust"],
     editor: "Tahrirlanadigan namuna", preview: "Ko'rinish",
     previewNote: "Namunaning tasviriy ko'rinishi: kod bajarilmaydi, jonli deploy emas.",
     reset: "Tiklash", playground: "Playground'ni ochish", selfHost: "Self-hosting", github: "GitHub",

@@ -4,6 +4,7 @@ import { LocaleProvider, useLocale } from "./context/LocaleContext";
 import { Navbar } from "./components/sections/Navbar";
 import Hero from "./components/sections/Hero";
 import InfrastructureIntro from "./components/sections/InfrastructureIntro";
+import HomeProof from "./components/sections/HomeProof";
 import ProductPage from "./pages/ProductPage";
 import PlaygroundPage from "./pages/PlaygroundPage";
 import EvidencePage from "./pages/EvidencePage";
@@ -17,6 +18,7 @@ import { Container } from "./components/ui/Container";
 import { ButtonLink } from "./components/ui/Button";
 import ResourcesPage from "./pages/ResourcesPage";
 import TemplatesPage from "./pages/TemplatesPage";
+import AiPage from "./pages/AiPage";
 import DemoAdmin from "./pages/DemoAdmin";
 import { TermsOfService } from "./pages/TermsOfService";
 import { navLang } from "./components/sections/navData";
@@ -48,6 +50,7 @@ function Landing() {
     <Shell>
       <Hero />
       <InfrastructureIntro />
+      <HomeProof />
       <SectionDivider />
       <QuickStart />
       <SectionDivider />
@@ -89,6 +92,7 @@ export default function App() {
             {PREFIXES.map((p) => [
               <Route key={`${p}/`} path={p || "/"} element={<Landing />} />,
               <Route key={`${p}/playground`} path={`${p}/playground`} element={<Shell><PlaygroundPage /></Shell>} />,
+              <Route key={`${p}/ai`} path={`${p}/ai`} element={<Shell><AiPage /></Shell>} />,
               <Route key={`${p}/download`} path={`${p}/download`} element={<Shell><EvidencePage /></Shell>} />,
               <Route key={`${p}/benchmarks`} path={`${p}/benchmarks`} element={<Shell><EvidencePage /></Shell>} />,
               <Route key={`${p}/legal/tos`} path={`${p}/legal/tos`} element={<TermsOfService />} />,
