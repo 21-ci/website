@@ -1,6 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useId } from "react";
 import { useLocale } from "../../context/LocaleContext";
-import { useTheme } from "../../context/ThemeContext";
 import {
   pricingConfig,
   resourcePrice,
@@ -182,9 +181,6 @@ function parseUrlParams(): { reqSlider?: number; memMb?: number; execMs?: number
 export function PricingCalculator() {
   const uid = useId();
   const { dict, region, price, setRegion } = useLocale();
-  const { theme } = useTheme();
-  const L = theme === "light";
-
   const [wasmEnabled, setWasmEnabled] = useState(true);
   const [microvmSwitchEnabled, setMicrovmSwitchEnabled] = useState(true);
 
@@ -324,16 +320,12 @@ export function PricingCalculator() {
   const maxCost = Math.max(...allRows.map((r) => r.cost), 0.01);
 
   // ── Shared class helpers ────────────────────────────────────────────────────
-  const panel = L
-    ? "rounded-2xl border border-gray-200 bg-white shadow-sm"
-    : "rounded-2xl border border-white/10 bg-white/[0.04]";
-  const sectionLabel = L
-    ? "text-[11px] font-semibold uppercase tracking-widest text-gray-400"
-    : "text-[11px] font-semibold uppercase tracking-widest text-white/35";
-  const divider = L ? "border-gray-100" : "border-white/8";
-  const muted = L ? "text-gray-400" : "text-white/35";
+  const panel = "rounded-2xl border border-white/10 bg-white/[0.04]";
+  const sectionLabel = "text-[11px] font-semibold uppercase tracking-widest text-white/35";
+  const divider = "border-white/8";
+  const muted = "text-white/35";
   return (
-    <div className={`space-y-3 ${L ? "text-gray-900" : "text-white"}`}>
+    <div className="space-y-3 text-white">
 
       {/* ── Services ─────────────────────────────────────────────────────────── */}
       <div className={panel + " overflow-hidden"}>
@@ -360,7 +352,7 @@ export function PricingCalculator() {
                   <input
                     value={svc.name}
                     onChange={(e) => updateService(svc.id, { name: e.target.value })}
-                    className={`flex-1 bg-transparent text-sm font-semibold outline-none min-w-0 ${L ? "text-gray-800 placeholder-gray-300" : "text-white/90 placeholder-white/25"}`}
+                    className="flex-1 bg-transparent text-sm font-semibold outline-none min-w-0 text-white/90 placeholder-white/25"
                     placeholder="Service name"
                   />
                   <span className={`text-xs font-mono tabular-nums ${muted} hidden sm:block`}>{fmtRps(rps)}</span>
@@ -368,7 +360,7 @@ export function PricingCalculator() {
                     <button
                       type="button"
                       onClick={() => removeService(svc.id)}
-                      className={`transition-colors ${L ? "text-gray-300 hover:text-gray-500" : "text-white/20 hover:text-white/55"}`}
+                      className="transition-colors text-white/20 hover:text-white/55"
                       aria-label="Remove service"
                     >
                       <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -382,7 +374,7 @@ export function PricingCalculator() {
                 <div className="mb-4">
                   <div className="flex items-center justify-between mb-1.5">
                     <span className={`text-xs uppercase tracking-wider ${muted}`}>Requests / month</span>
-                    <span className={`text-xs font-mono font-semibold tabular-nums ${L ? "text-gray-700" : "text-white/80"}`}>{fmtReq(reqs)}</span>
+                    <span className="text-xs font-mono font-semibold tabular-nums text-white/80">{fmtReq(reqs)}</span>
                   </div>
                   <input
                     type="range" min={0} max={100} value={svc.reqSlider}
@@ -400,7 +392,7 @@ export function PricingCalculator() {
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <span className={`text-xs uppercase tracking-wider ${muted}`}>RAM (used by the app itself)</span>
-                      <span className={`text-[11px] font-mono tabular-nums ${L ? "text-gray-600" : "text-white/60"}`}>{svc.memMb} MB</span>
+                      <span className="text-[11px] font-mono tabular-nums text-white/60">{svc.memMb} MB</span>
                     </div>
                     <input
                       type="range" min={8} max={4096} step={8} value={svc.memMb}
@@ -416,7 +408,7 @@ export function PricingCalculator() {
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <span className={`text-xs uppercase tracking-wider ${muted}`}>Avg run time (of the app itself)</span>
-                      <span className={`text-[11px] font-mono tabular-nums ${L ? "text-gray-600" : "text-white/60"}`}>{svc.execMs} ms</span>
+                      <span className="text-[11px] font-mono tabular-nums text-white/60">{svc.execMs} ms</span>
                     </div>
                     <input
                       type="range" min={1} max={5000} step={1} value={svc.execMs}
@@ -438,7 +430,7 @@ export function PricingCalculator() {
           <button
             type="button"
             onClick={addService}
-            className={`flex items-center gap-1.5 text-xs transition-colors ${L ? "text-gray-400 hover:text-gray-700" : "text-white/35 hover:text-white/65"}`}
+            className="flex items-center gap-1.5 text-xs transition-colors text-white/35 hover:text-white/65"
           >
             <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M8 3v10M3 8h10" />
@@ -459,7 +451,7 @@ export function PricingCalculator() {
               {isFree ? (
                 <p className="text-5xl font-bold text-brand-green">Free</p>
               ) : (
-                <p className={`text-5xl font-bold tabular-nums leading-none ${L ? "text-gray-900" : "text-white"}`}>
+                <p className="text-5xl font-bold tabular-nums leading-none text-white">
                   {price(greenCost)}
                   <span className={`text-lg font-normal ml-1.5 ${muted}`}>/mo</span>
                 </p>
@@ -468,9 +460,9 @@ export function PricingCalculator() {
                 <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
                   isOptimized
                     ? "bg-brand-green/10 text-brand-green border-brand-green/25"
-                    : L ? "bg-gray-100 text-gray-500 border-gray-200" : "bg-white/6 text-white/50 border-white/12"
+                    : "bg-white/6 text-white/50 border-white/12"
                 }`}>
-                  <span className={`size-1.5 rounded-full ${isOptimized ? "bg-brand-green animate-pulse" : L ? "bg-gray-300" : "bg-white/30"}`} />
+                  <span className={`size-1.5 rounded-full ${isOptimized ? "bg-brand-green animate-pulse" : "bg-white/30"}`} />
                   {mode.label}
                 </span>
                 <span className="text-xs text-brand-green">+{coldStartMs}ms cold start</span>
@@ -484,13 +476,13 @@ export function PricingCalculator() {
             <div className={`space-y-2 min-w-[160px]`}>
               <div className="flex items-center justify-between gap-6">
                 <span className={`text-sm ${muted}`}>Requests</span>
-                <span className={`text-sm font-mono tabular-nums ${L ? "text-gray-700" : "text-white/70"}`}>
+                <span className="text-sm font-mono tabular-nums text-white/70">
                   {requestCost === 0 ? <span className="text-brand-green text-xs">free tier</span> : price(requestCost)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-6">
                 <span className={`text-sm ${muted}`}>Compute (GB·s)</span>
-                <span className={`text-sm font-mono tabular-nums ${L ? "text-gray-700" : "text-white/70"}`}>
+                <span className="text-sm font-mono tabular-nums text-white/70">
                   {computeCost === 0 ? <span className="text-brand-green text-xs">free tier</span> : price(computeCost)}
                 </span>
               </div>
@@ -511,14 +503,14 @@ export function PricingCalculator() {
             const m = executionModes.find((x) => x.id === "wasm")!;
             const active = mode.id === m.id;
             return (
-              <div className={`px-5 py-4 flex items-start gap-4 ${active ? L ? "bg-brand-green/5" : "bg-brand-green/5" : ""}`}>
+              <div className={`px-5 py-4 flex items-start gap-4 ${active ? "bg-brand-green/5" : ""}`}>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     {active && <span className="size-2 rounded-full bg-brand-green shrink-0" />}
-                    <span className={`text-sm font-semibold ${L ? "text-gray-800" : "text-white/90"}`}>{m.label}</span>
+                    <span className="text-sm font-semibold text-white/90">{m.label}</span>
                   </div>
                   <p className={`text-xs leading-relaxed ${muted}`}>{m.description}</p>
-                  <p className={`mt-1.5 text-xs font-mono tabular-nums ${L ? "text-gray-400" : "text-white/40"}`}>
+                  <p className="mt-1.5 text-xs font-mono tabular-nums text-white/40">
                     {price(resourcePrice(m.requestsResourceId, region))}/1M req · {price(resourcePrice(m.computeResourceId, region))}/GB·s
                   </p>
                 </div>
@@ -533,14 +525,14 @@ export function PricingCalculator() {
             const active = mode.id === m.id;
             const disabled = !wasmEnabled;
             return (
-              <div className={`px-5 py-4 flex items-start gap-4 border-t sm:border-t-0 sm:border-l ${divider} ${active ? L ? "bg-brand-green/5" : "bg-brand-green/5" : ""} ${disabled ? "opacity-50" : ""}`}>
+              <div className={`px-5 py-4 flex items-start gap-4 border-t sm:border-t-0 sm:border-l ${divider} ${active ? "bg-brand-green/5" : ""} ${disabled ? "opacity-50" : ""}`}>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     {active && <span className="size-2 rounded-full bg-brand-green shrink-0" />}
-                    <span className={`text-sm font-semibold ${L ? "text-gray-800" : "text-white/90"}`}>{m.label}</span>
+                    <span className="text-sm font-semibold text-white/90">{m.label}</span>
                   </div>
                   <p className={`text-xs leading-relaxed ${muted}`}>{m.description}</p>
-                  <p className={`mt-1.5 text-xs font-mono tabular-nums ${L ? "text-gray-400" : "text-white/40"}`}>
+                  <p className="mt-1.5 text-xs font-mono tabular-nums text-white/40">
                     {price(resourcePrice(m.requestsResourceId, region))}/1M req · {price(resourcePrice(m.computeResourceId, region))}/GB·s
                   </p>
                 </div>
@@ -561,7 +553,7 @@ export function PricingCalculator() {
               requests
             </span>
             <span className="flex items-center gap-1.5">
-              <span className={`inline-block h-3 w-3 rounded-sm ${L ? "bg-gray-300" : "bg-white/25"}`} />
+              <span className="inline-block h-3 w-3 rounded-sm bg-white/25" />
               compute
             </span>
           </div>
@@ -577,7 +569,7 @@ export function PricingCalculator() {
             return (
               <div key={row.id} className="grid grid-cols-[minmax(100px,140px)_1fr_80px] items-center gap-3">
                 <div>
-                  <span className={`text-sm font-medium block leading-tight ${row.highlight ? "text-brand-green" : L ? "text-gray-700" : "text-white/65"}`}>
+                  <span className={`text-sm font-medium block leading-tight ${row.highlight ? "text-brand-green" : "text-white/65"}`}>
                     {row.name}
                     {row.tierLabel && (
                       <span className={`ml-1 text-xs font-normal ${muted}`}>{row.tierLabel}</span>
@@ -591,7 +583,7 @@ export function PricingCalculator() {
                   )}
                 </div>
 
-                <div className={`relative h-6 rounded-md overflow-hidden ${L ? "bg-gray-100" : "comp-bar-track"}`}>
+                <div className="relative h-6 rounded-md overflow-hidden comp-bar-track">
                   {isFreeRow ? (
                     <div className="absolute left-0 top-0 h-full w-0.5 bg-brand-green rounded-full" />
                   ) : row.highlight ? (
@@ -602,13 +594,13 @@ export function PricingCalculator() {
                   ) : (
                     <>
                       <div className="absolute left-0 top-0 h-full bg-red-400 transition-all duration-500" style={{ width: `${reqPct}%` }} />
-                      <div className={`absolute top-0 h-full transition-all duration-500 ${L ? "bg-gray-300" : "bg-white/25"}`} style={{ left: `${reqPct}%`, width: `${compPct}%` }} />
+                      <div className="absolute top-0 h-full transition-all duration-500 bg-white/25" style={{ left: `${reqPct}%`, width: `${compPct}%` }} />
                     </>
                   )}
                 </div>
 
                 <div className="text-right">
-                  <span className={`font-mono text-sm tabular-nums font-semibold ${row.highlight ? "text-brand-green" : L ? "text-gray-500" : "text-white/50"}`}>
+                  <span className={`font-mono text-sm tabular-nums font-semibold ${row.highlight ? "text-brand-green" : "text-white/50"}`}>
                     {isFreeRow ? "free" : `$${row.cost.toFixed(2)}/mo`}
                   </span>
                 </div>
@@ -639,7 +631,7 @@ export function PricingCalculator() {
           </p>
           <a
             href="#compare"
-            className={`flex items-center gap-1 text-xs font-medium transition-colors ${L ? "text-gray-400 hover:text-gray-700" : "text-white/30 hover:text-white/65"}`}
+            className="flex items-center gap-1 text-xs font-medium transition-colors text-white/30 hover:text-white/65"
           >
             full comparison
             <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2">

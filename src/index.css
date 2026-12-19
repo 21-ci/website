@@ -5,10 +5,10 @@
 
   --color-brand-blue: #0c8ce9;
   --color-brand-green: #4ac44f;
-  --color-ink: #080c14;
-  --color-ink-soft: #0f1421;
-  --color-mist: #e8f1f8;
-  --color-mist-dim: #b8c7d4;
+  --color-ink: #0c0c14;
+  --color-ink-soft: #13131e;
+  --color-mist: #e8e8ed;
+  --color-mist-dim: #9898a8;
 
   --shadow-glow-blue: 0 0 28px rgba(12, 140, 233, 0.2);
   --shadow-glow-green: 0 0 28px rgba(74, 196, 79, 0.18);
@@ -51,189 +51,6 @@
   [style*="orbit-rotate"] { animation: none !important; }
 }
 
-/* ── Light theme overrides ──────────────────────────────────────────────── */
-html[data-theme="light"] {
-  --color-ink:      #f0f4f8;
-  --color-ink-soft: #e2e8f0;
-  --color-mist:     #0d1117;
-  --color-mist-dim: #4a5568;
-}
-
-html[data-theme="light"] body {
-  color: #0d1117;
-}
-
-html[data-theme="light"] .page-gradient {
-  background: linear-gradient(
-    180deg,
-    #e8f4fd 0%,
-    #d0eaf9 15%,
-    #b8dff5 30%,
-    #c8eac6 55%,
-    #ddf2dd 70%,
-    #eef8ee 85%,
-    #f0f4f8 100%
-  );
-}
-
-/* Invert the white-alpha glass panels for light mode */
-html[data-theme="light"] .glass-panel {
-  background: rgba(255, 255, 255, 0.75) !important;
-  border-color: rgba(0, 0, 0, 0.1) !important;
-  color: #0d1117 !important;
-}
-
-/* ── Light theme: text ──────────────────────────────────────────────────── */
-html[data-theme="light"] h1,
-html[data-theme="light"] h2,
-html[data-theme="light"] h3,
-html[data-theme="light"] h4 {
-  color: #0d1117;
-}
-
-html[data-theme="light"] header nav a:not(.btn-primary):not(.btn-dark):not(.btn-outline) {
-  color: rgba(13, 17, 23, 0.7) !important;
-}
-html[data-theme="light"] header nav a:not(.btn-primary):not(.btn-dark):not(.btn-outline):hover {
-  color: #0d1117 !important;
-  background-color: rgba(0, 0, 0, 0.06) !important;
-}
-
-/* ── Light theme: terminal windows keep dark-mode colors ────────────────── */
-html[data-theme="light"] .terminal-dark {
-  color: rgba(255, 255, 255, 0.6) !important;
-}
-html[data-theme="light"] .terminal-dark p,
-html[data-theme="light"] .terminal-dark span {
-  color: inherit !important;
-}
-html[data-theme="light"] .terminal-dark [class~="text-emerald-400"] { color: #34d399 !important; }
-html[data-theme="light"] .terminal-dark [class~="text-sky-400"]     { color: #38bdf8 !important; }
-html[data-theme="light"] .terminal-dark [class~="text-sky-300"]     { color: #7dd3fc !important; }
-html[data-theme="light"] .terminal-dark [class~="text-amber-400"]   { color: #fbbf24 !important; }
-
-/* Preserve gradient text */
-html[data-theme="light"] .gradient-text-hero {
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
-}
-
-/* ── Light theme: navbar toggle button ──────────────────────────────────── */
-html[data-theme="light"] .theme-toggle {
-  border-color: rgba(13, 17, 23, 0.2);
-  color: rgba(13, 17, 23, 0.6);
-}
-html[data-theme="light"] .theme-toggle:hover {
-  border-color: rgba(13, 17, 23, 0.4);
-  color: #0d1117;
-}
-
-/* ── Light theme: hero gradient (richer, darker for light bg) ──────────── */
-html[data-theme="light"] .gradient-text-hero {
-  background-image: linear-gradient(
-    105deg,
-    #1a8c24 0%,
-    #0e8060 48%,
-    #0060b0 100%
-  );
-}
-
-/* ── Light theme: locale selector trigger ──────────────────────────────── */
-html[data-theme="light"] .locale-trigger {
-  border-color: rgba(13, 17, 23, 0.2) !important;
-  background-color: rgba(0, 0, 0, 0.06) !important;
-  color: rgba(13, 17, 23, 0.75) !important;
-}
-html[data-theme="light"] .locale-trigger:hover {
-  border-color: rgba(13, 17, 23, 0.35) !important;
-  background-color: rgba(0, 0, 0, 0.1) !important;
-}
-html[data-theme="light"] .locale-trigger span,
-html[data-theme="light"] .locale-trigger svg {
-  color: rgba(13, 17, 23, 0.6) !important;
-}
-
-/* ── Light theme: locale dropdown ──────────────────────────────────────── */
-html[data-theme="light"] .locale-dropdown {
-  background-color: rgba(245, 248, 252, 0.99) !important;
-  border-color: rgba(13, 17, 23, 0.1) !important;
-}
-html[data-theme="light"] .locale-dropdown p,
-html[data-theme="light"] .locale-dropdown span {
-  color: rgba(13, 17, 23, 0.65) !important;
-}
-html[data-theme="light"] .locale-dropdown button {
-  color: rgba(13, 17, 23, 0.8) !important;
-}
-html[data-theme="light"] .locale-dropdown [class*="text-brand-green"] {
-  color: var(--color-brand-green) !important;
-}
-html[data-theme="light"] .locale-dropdown .h-px {
-  background-color: rgba(13, 17, 23, 0.08) !important;
-}
-
-/* ── Light theme: pricing cards ─────────────────────────────────────────── */
-html[data-theme="light"] #pricing .pricing-card {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  border-color: rgba(13, 17, 23, 0.12) !important;
-}
-html[data-theme="light"] #pricing .pricing-card[data-featured] {
-  background-color: rgba(74, 196, 79, 0.07) !important;
-  border-color: rgba(74, 196, 79, 0.35) !important;
-}
-html[data-theme="light"] #pricing .pricing-card [class*="text-brand-green"] {
-  color: var(--color-brand-green) !important;
-}
-
-/* ── Light theme: pricing calculator panel ──────────────────────────────── */
-html[data-theme="light"] #pricing .calc-panel {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  border-color: rgba(13, 17, 23, 0.12) !important;
-}
-html[data-theme="light"] #pricing .calc-panel [class*="text-brand-green"] {
-  color: var(--color-brand-green) !important;
-}
-html[data-theme="light"] #pricing .calc-panel [class*="text-orange"] {
-  color: rgb(180, 80, 10) !important;
-}
-html[data-theme="light"] #pricing .calc-panel input[type="text"],
-html[data-theme="light"] #pricing .calc-panel input[type="number"] {
-  color: rgba(13, 17, 23, 0.8) !important;
-  border-color: rgba(13, 17, 23, 0.15) !important;
-  background-color: rgba(255, 255, 255, 0.7) !important;
-}
-html[data-theme="light"] #pricing .calc-panel [class*="border-white"] {
-  border-color: rgba(13, 17, 23, 0.08) !important;
-}
-html[data-theme="light"] .calc-slider {
-  background: rgba(0, 0, 0, 0.15);
-}
-html[data-theme="light"] .comp-bar-track {
-  background-color: rgba(0, 0, 0, 0.06) !important;
-}
-html[data-theme="light"] .comp-bar-rival {
-  background-color: rgba(0, 0, 0, 0.14) !important;
-}
-
-/* ── Light theme: pricing section misc text + region toggle ─────────────── */
-html[data-theme="light"] #pricing [class*="text-brand-green"] {
-  color: var(--color-brand-green) !important;
-}
-
-/* Region toggle pill (bg-black/25) */
-html[data-theme="light"] .region-toggle {
-  background-color: rgba(0, 0, 0, 0.05) !important;
-  border-color: rgba(13, 17, 23, 0.1) !important;
-}
-html[data-theme="light"] .region-active {
-  background-color: #0d1117 !important;
-  color: #f0f4f8 !important;
-}
-
-/* ── Smooth theme transition ────────────────────────────────────────────── */
-*, *::before, *::after {
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease;
-}
 
 html {
   scroll-behavior: smooth;
@@ -297,8 +114,8 @@ html[data-theme="light"] h4 {
   background: linear-gradient(
     105deg,
     #5de46a 0%,
-    #3dd4b4 48%,
-    #38b4ff 100%
+    #3dd4b4 60%,
+    #22c4b0 100%
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -324,20 +141,23 @@ html[data-theme="light"] h4 {
 }
 
 ::selection {
-  background: rgba(12, 140, 233, 0.4);
+  background: rgba(74, 196, 79, 0.35);
   color: #fff;
 }
 
 /* ── Page gradient (dark default) ───────────────────────────────────────── */
 .page-gradient {
-  background: linear-gradient(
-    180deg,
-    #080c14 0%,
-    #091524 16%,
-    #0a1830 26%,
-    #091220 38%,
-    #080c14 52%,
-    #080c14 100%
+  background: #0c0c14;
+}
+
+/* ── Column grid overlay (thin vertical lines, Poddle-style) ─────────────── */
+.col-grid {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 119px,
+    rgba(255, 255, 255, 0.022) 119px,
+    rgba(255, 255, 255, 0.022) 120px
   );
 }
 

@@ -1,14 +1,11 @@
 import { Container } from "../ui/Container";
 import { SectionHeading } from "../ui/SectionHeading";
-import { PricingCard } from "../ui/PricingCard";
 import { PricingCalculator } from "../ui/PricingCalculator";
-import { CtaBanner } from "../ui/CtaBanner";
 import { useLocale } from "../../context/LocaleContext";
-import { useTheme } from "../../context/ThemeContext";
-import { pricingConfig, resourcePrice, type PricingTier } from "../../content/pricing";
+import { pricingConfig } from "../../content/pricing";
 import { interpolate } from "../../i18n";
-import { BOOK_CALL_URL, GITHUB_URL } from "../../content/links";
-import { trackCta, trackContact, telegramUrl } from "../../lib/analytics";
+import { GITHUB_URL } from "../../content/links";
+import { trackCta } from "../../lib/analytics";
 import { useReveal } from "../../hooks/useReveal";
 
 function fmtFreeTier(n: number): string {
@@ -19,28 +16,8 @@ function fmtFreeTier(n: number): string {
 
 export function Pricing() {
   const locale = useLocale();
-  const { theme } = useTheme();
-  const L = theme === "light";
   const ref = useReveal<HTMLElement>();
   const p = locale.dict.pricing;
-
-  const tierName = {
-    free: p.tiers.free,
-    payg: p.tiers.payg,
-    enterprise: p.tiers.enterprise,
-  };
-
-  function tierPrice(tier: PricingTier): { price: string; period: string } {
-    if (tier.kind === "fixed") return { price: locale.price(tier.amountUsd), period: p.perMonth };
-    if (tier.kind === "prepay") return { price: `$${tier.amountUsd}`, period: " one-time" };
-    if (tier.kind === "from") {
-      const unit = resourcePrice(tier.fromResource, locale.region);
-      return { price: interpolate(p.perUnitFrom, { price: locale.price(unit) }), period: "" };
-    }
-    return { price: p.custom, period: "" };
-  }
-
-  const mainTiers = pricingConfig.tiers;
 
   return (
     <section ref={ref} id="pricing" className="s-reveal scroll-mt-24 py-20 sm:py-28">
@@ -50,10 +27,8 @@ export function Pricing() {
 
           {/* Region toggle */}
           <div className="flex min-w-0 items-center gap-3">
-            <span className={`shrink-0 text-sm ${L ? "text-gray-500" : "text-white/50"}`}>{p.regionLabel}</span>
-            <div
-              className={`region-toggle inline-flex max-w-full overflow-x-auto rounded-full border p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${L ? "border-gray-200 bg-gray-100" : "border-white/15 bg-black/25"}`}
-            >
+            <span className="shrink-0 text-sm text-white/50">{p.regionLabel}</span>
+            <div className="region-toggle inline-flex max-w-full overflow-x-auto rounded-full border border-white/15 bg-black/25 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {pricingConfig.regions.map((r) => {
                 const active = locale.region === r.id;
                 return (
@@ -63,8 +38,8 @@ export function Pricing() {
                     onClick={() => locale.setRegion(r.id)}
                     className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors ${
                       active
-                        ? L ? "bg-white shadow-sm border border-gray-200 text-gray-900 font-medium" : "region-active bg-white text-ink font-medium"
-                        : L ? "text-gray-500 hover:text-gray-900" : "text-white/70 hover:text-white"
+                        ? "region-active bg-white text-ink font-medium"
+                        : "text-white/70 hover:text-white"
                     }`}
                   >
                     <span>{r.flag}</span>
@@ -76,11 +51,21 @@ export function Pricing() {
           </div>
         </div>
 
-        <p className={`mt-3 text-sm ${L ? "text-gray-400" : "text-white/45"}`}>{p.currencyNote}</p>
+        <p className="mt-3 text-sm text-white/45">{p.currencyNote}</p>
+
+        {/* Free tier callout */}
+        <div className="mt-6 flex items-center gap-3 rounded-xl border border-brand-green/25 bg-brand-green/[0.05] px-5 py-3.5">
+          <span className="inline-block size-2 shrink-0 rounded-full bg-brand-green" />
+          <p className="text-sm text-white/80">
+            <span className="font-medium text-brand-green">Free tier:</span>
+            {" "}first {fmtFreeTier(pricingConfig.freeTier.requests)} requests
+            {" "}+ {fmtFreeTier(pricingConfig.freeTier.computeGbS)} GB·s compute per month — always free, no credit card.
+          </p>
+        </div>
 
         {/* Per-resource price table */}
-        <div className={`mt-8 overflow-hidden rounded-2xl border ${L ? "border-gray-200 bg-white shadow-sm" : "dark-panel border-white/15 bg-black/70 backdrop-blur-sm"}`}>
-          <div className={`flex items-center justify-between border-b px-5 py-3 text-xs font-medium uppercase tracking-wider ${L ? "border-gray-100 text-gray-400" : "border-white/10 text-white/45"}`}>
+        <div className="dark-panel mt-5 overflow-hidden rounded-2xl border border-white/15 bg-black/70 backdrop-blur-sm">
+          <div className="flex items-center justify-between border-b border-white/10 px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/45">
             <span>{p.unitColumn}</span>
             <span>{interpolate(p.priceColumn, { region: locale.dict.regions[locale.region] })}</span>
           </div>
@@ -91,16 +76,16 @@ export function Pricing() {
             return (
               <div key={tier ?? "other"}>
                 {tierLabel && (
-                  <div className={`px-5 py-2 text-xs font-semibold uppercase tracking-widest ${L ? "bg-gray-50 text-gray-400 border-b border-gray-100" : "bg-white/[0.03] text-white/35 border-b border-white/8"}`}>
+                  <div className="border-b border-white/8 bg-white/[0.03] px-5 py-2 text-xs font-semibold uppercase tracking-widest text-white/35">
                     {tierLabel}
                   </div>
                 )}
                 {tierResources.map((res) => (
                   <div
                     key={res.id}
-                    className={`flex items-center justify-between px-5 py-3 text-sm ${L ? "odd:bg-gray-50" : "odd:bg-white/[0.02]"}`}
+                    className="flex items-center justify-between px-5 py-3 text-sm odd:bg-white/[0.02]"
                   >
-                    <span className={L ? "text-gray-700" : "text-white/80"}>{res.unit}</span>
+                    <span className="text-white/80">{res.unit}</span>
                     <span className="font-mono text-brand-green">
                       {locale.price(res.priceUsd[locale.region])}
                     </span>
@@ -111,58 +96,43 @@ export function Pricing() {
           })}
         </div>
 
-        {/* Main tier cards: Free · PAYG · Enterprise */}
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {mainTiers.map((tier) => {
-            const t = tierName[tier.id];
-            const { price, period } = tierPrice(tier);
-            const features = tier.id === "free"
-              ? t.features.map((f) =>
-                  interpolate(f, {
-                    requests: fmtFreeTier(pricingConfig.freeTier.requests),
-                    compute: fmtFreeTier(pricingConfig.freeTier.computeGbS),
-                  })
-                )
-              : t.features;
-            return (
-              <PricingCard
-                key={tier.id}
-                name={t.name}
-                price={price}
-                period={period}
-                tagline={t.tagline}
-                features={features}
-                cta={t.cta}
-                featured={tier.featured}
-                onCta={() => {
-                  trackCta("pricing", `tier_cta_${tier.id}`);
-                  trackContact(`pricing_tier_${tier.id}`);
-                  window.open(telegramUrl(BOOK_CALL_URL, `cta_tier_${tier.id}`), "_blank", "noreferrer");
-                }}
-              />
-            );
-          })}
-        </div>
+        {/* Enterprise note */}
+        <p className="mt-3 text-xs text-white/35">
+          Need dedicated hardware, custom SLA, or on-prem?{" "}
+          <a href="#contacts" className="text-white/55 underline-offset-4 hover:underline">
+            Talk to us →
+          </a>
+        </p>
 
-        <CtaBanner
-          headline="Like what you see? Lock in these rates."
-          subtext="We're in early access — current pricing is guaranteed for your first year."
-          accent="green"
-          primary={{
-            label: "Book a Call",
-            href: telegramUrl(BOOK_CALL_URL, "cta_pricing"),
-            onClick: () => { trackCta("pricing", "book_call"); trackContact("pricing_book_call"); },
-          }}
-          secondary={{
-            label: "GitHub",
-            href: GITHUB_URL,
-            onClick: () => trackCta("pricing", "github"),
-          }}
-        />
+        {/* Lock-in CTA */}
+        <div className="mt-8 rounded-2xl border border-brand-green/20 bg-brand-green/[0.05] px-6 py-5 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-medium text-white">Like what you see? Lock in these rates.</p>
+            <p className="mt-1 text-xs text-white/50">Early access — current pricing is guaranteed for your first year.</p>
+          </div>
+          <div className="mt-4 flex shrink-0 gap-3 sm:mt-0 sm:ml-6">
+            <a
+              href="#waitlist"
+              onClick={() => trackCta("pricing", "join_waitlist")}
+              className="inline-flex items-center rounded-md border border-brand-green/40 bg-brand-green/[0.08] px-4 py-2 font-mono text-sm text-brand-green transition-all hover:border-brand-green/70 hover:bg-brand-green/[0.14]"
+            >
+              [ join waitlist ]
+            </a>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => trackCta("pricing", "github")}
+              className="inline-flex items-center rounded-md border border-white/10 px-4 py-2 font-mono text-sm text-white/50 transition-colors hover:border-white/20 hover:text-white/80"
+            >
+              github →
+            </a>
+          </div>
+        </div>
 
         {/* Interactive cost calculator */}
         <div className="mt-10">
-          <p className={`mb-4 text-xs font-medium uppercase tracking-wider ${L ? "text-gray-400" : "text-white/40"}`}>estimate your bill</p>
+          <p className="mb-4 text-xs font-medium uppercase tracking-wider text-white/40">estimate your bill</p>
           <PricingCalculator />
         </div>
       </Container>

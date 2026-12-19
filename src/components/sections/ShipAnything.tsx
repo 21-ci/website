@@ -4,7 +4,6 @@ import { Container } from "../ui/Container";
 import { SectionHeading } from "../ui/SectionHeading";
 import { LanguageGrid } from "../ui/LanguageGrid";
 import { useLocale } from "../../context/LocaleContext";
-import { useTheme } from "../../context/ThemeContext";
 import logoInfra from "../../assets/logos/logo-infra.svg";
 
 // Discover language icons and framework icons separately so we can layer them.
@@ -52,7 +51,7 @@ function buildRings(): Ring[] {
 
 const RINGS = buildRings();
 
-function OrbitRing({ ring, radius, light }: { ring: Ring; radius: number; light: boolean }) {
+function OrbitRing({ ring, radius }: { ring: Ring; radius: number }) {
   if (ring.icons.length === 0 || radius <= 0) return null;
   const spin = ring.reverse ? "orbit-rotate-rev" : "orbit-rotate";
   const counterSpin = ring.reverse ? "orbit-rotate" : "orbit-rotate-rev";
@@ -65,9 +64,8 @@ function OrbitRing({ ring, radius, light }: { ring: Ring; radius: number; light:
       className="absolute inset-0"
       style={{ animation: `${spin} ${ring.duration}s linear infinite`, transformOrigin: "50% 50%" }}
     >
-      {/* faint concentric guide */}
       <div
-        className={`absolute rounded-full border ${light ? "border-gray-200" : "border-white/10"}`}
+        className="absolute rounded-full border border-white/10"
         style={{
           width: radius * 2,
           height: radius * 2,
@@ -78,21 +76,14 @@ function OrbitRing({ ring, radius, light }: { ring: Ring; radius: number; light:
       {ring.icons.map((src, i) => {
         const angle = (360 / ring.icons.length) * i;
         return (
-          // 1) place a point on the ring, then un-rotate so local axes stay upright
           <div
             key={i}
             className="absolute left-1/2 top-1/2"
             style={{ transform: `rotate(${angle}deg) translateY(-${radius}px) rotate(${-angle}deg)` }}
           >
-            {/* 2) centre the box on the point (static) */}
             <div className="-translate-x-1/2 -translate-y-1/2">
-              {/* 3) counter-spin cancels the ring rotation → icon stays upright, no drift */}
               <div style={{ animation: `${counterSpin} ${ring.duration}s linear infinite`, transformOrigin: "50% 50%" }}>
-                <div
-                  className={`flex items-center justify-center rounded-xl border shadow-sm ${box} ${
-                    light ? "border-gray-200 bg-white" : "border-white/15 bg-white/[0.06] backdrop-blur-sm"
-                  }`}
-                >
+                <div className={`flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] shadow-sm backdrop-blur-sm ${box}`}>
                   <img src={src} alt="" aria-hidden className={`object-contain ${img}`} />
                 </div>
               </div>
@@ -106,8 +97,6 @@ function OrbitRing({ ring, radius, light }: { ring: Ring; radius: number; light:
 
 export function ShipAnything() {
   const { dict } = useLocale();
-  const { theme } = useTheme();
-  const L = theme === "light";
   const s = dict.shipAnything;
   const revealRef = useReveal<HTMLElement>();
 
@@ -142,35 +131,26 @@ export function ShipAnything() {
         <div className="mx-auto max-w-2xl text-center">
           <span className="text-sm font-semibold uppercase tracking-widest text-brand-green">{s.label}</span>
           <SectionHeading className="mt-3">{s.title}</SectionHeading>
-          <p className={`mt-4 text-lg leading-relaxed ${L ? "text-gray-600" : "text-white/75"}`}>{s.subtitle}</p>
+          <p className="mt-4 text-lg leading-relaxed text-white/75">{s.subtitle}</p>
         </div>
       </Container>
 
       {/* Orbit — mobile/tablet only, with breathing room */}
       <div ref={ref} className="relative mx-4 mt-14 aspect-square sm:mx-10 lg:hidden">
         {size > 0 && RINGS.map((ring, i) => (
-          <OrbitRing key={i} ring={ring} radius={radiusFor(i)} light={L} />
+          <OrbitRing key={i} ring={ring} radius={radiusFor(i)} />
         ))}
 
         {/* Center: 21 Cloud */}
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-          <div
-            className={`flex size-24 items-center justify-center rounded-3xl border shadow-glow-green sm:size-28 ${
-              L ? "border-brand-green/30 bg-white" : "border-brand-green/30 bg-black/60 backdrop-blur-sm"
-            }`}
-          >
-            <img
-              src={logoInfra}
-              alt="21 Cloud"
-              className="size-12 object-contain sm:size-14"
-              style={L ? { filter: "brightness(0) saturate(100%) invert(36%) sepia(74%) saturate(500%) hue-rotate(185deg) brightness(95%)" } : undefined}
-            />
+          <div className="flex size-24 items-center justify-center rounded-3xl border border-brand-green/30 bg-black/60 shadow-glow-green backdrop-blur-sm sm:size-28">
+            <img src={logoInfra} alt="21 Cloud" className="size-12 object-contain sm:size-14" />
           </div>
         </div>
       </div>
 
       <Container>
-        <p className={`mt-6 text-center text-sm ${L ? "text-gray-500" : "text-white/50"}`}>{s.note}</p>
+        <p className="mt-6 text-center text-sm text-white/50">{s.note}</p>
       </Container>
 
       {/* Desktop: language + framework grid */}

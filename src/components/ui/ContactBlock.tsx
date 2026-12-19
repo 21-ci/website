@@ -1,5 +1,3 @@
-import { useTheme } from "../../context/ThemeContext";
-
 interface ContactBlockProps {
   name: string;
   accent: "blue" | "green";
@@ -50,49 +48,30 @@ function IconWhatsApp() {
 }
 
 export function ContactBlock({ name, accent, email, phone, telegram, whatsapp, labels }: ContactBlockProps) {
-  const { theme } = useTheme();
-  const isLight = theme === "light";
-  const dlColor = isLight ? "text-gray-800" : "text-white/85";
-  const dtColor = isLight ? "text-gray-500 shrink-0" : "text-white/55 shrink-0";
-  const iconColor = isLight ? "text-gray-400" : "";
-
   return (
     <div className="contact-block">
       <h4 className={`mb-3 text-sm font-semibold uppercase tracking-wider ${accentText[accent]}`}>
         {name}
       </h4>
-      <dl className={`space-y-2 text-sm sm:text-base ${dlColor}`}>
+      <dl className="space-y-2 text-sm text-white/85 sm:text-base">
         <div className="flex items-center gap-2">
-          <span className={iconColor}><IconMail /></span>
-          <dt className={dtColor}>{labels.email}</dt>
-          <dd>
-            <a className="underline-offset-4 hover:underline" href={`mailto:${email}`}>
-              {email}
-            </a>
-          </dd>
+          <IconMail />
+          <dt className="shrink-0 text-white/55">{labels.email}</dt>
+          <dd><a className="underline-offset-4 hover:underline" href={`mailto:${email}`}>{email}</a></dd>
         </div>
         {phone && (
           <div className="flex items-center gap-2">
-            <span className={iconColor}><IconPhone /></span>
-            <dt className={dtColor}>{labels.phone}</dt>
-            <dd>
-              <a className="underline-offset-4 hover:underline" href={`tel:${phone.replace(/\s/g, "")}`}>
-                {phone}
-              </a>
-            </dd>
+            <IconPhone />
+            <dt className="shrink-0 text-white/55">{labels.phone}</dt>
+            <dd><a className="underline-offset-4 hover:underline" href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a></dd>
           </div>
         )}
         {telegram && (
           <div className="flex items-center gap-2">
-            <span className={iconColor}><IconTelegram /></span>
-            <dt className={dtColor}>{labels.telegram}</dt>
+            <IconTelegram />
+            <dt className="shrink-0 text-white/55">{labels.telegram}</dt>
             <dd>
-              <a
-                className="underline-offset-4 hover:underline"
-                href={`https://t.me/${telegram.replace("@", "")}`}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a className="underline-offset-4 hover:underline" href={`https://t.me/${telegram.replace("@", "")}`} target="_blank" rel="noreferrer">
                 {telegram}
               </a>
             </dd>
@@ -100,15 +79,10 @@ export function ContactBlock({ name, accent, email, phone, telegram, whatsapp, l
         )}
         {whatsapp && (
           <div className="flex items-center gap-2">
-            <span className={iconColor}><IconWhatsApp /></span>
-            <dt className={dtColor}>{labels.whatsapp}</dt>
+            <IconWhatsApp />
+            <dt className="shrink-0 text-white/55">{labels.whatsapp}</dt>
             <dd>
-              <a
-                className="underline-offset-4 hover:underline"
-                href={whatsapp}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a className="underline-offset-4 hover:underline" href={whatsapp} target="_blank" rel="noreferrer">
                 +7 775 071 41 09
               </a>
             </dd>

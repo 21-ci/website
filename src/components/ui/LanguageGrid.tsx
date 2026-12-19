@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useTheme } from "../../context/ThemeContext";
 
 const iconModules = import.meta.glob("../../assets/languages/*/icon.svg", {
   query: "?url",
@@ -99,8 +98,6 @@ function FolderCard({ lang, open, onToggle }: {
   open: boolean;
   onToggle: () => void;
 }) {
-  const { theme } = useTheme();
-  const L = theme === "light";
   const label = LANG_LABELS[lang.id] ?? lang.id;
   const hasFrameworks = lang.frameworks.length > 0;
 
@@ -110,26 +107,22 @@ function FolderCard({ lang, open, onToggle }: {
       onClick={onToggle}
       className={`w-full text-left rounded-2xl border transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-brand-green/50 ${
         open
-          ? L
-            ? "border-brand-green/40 bg-white shadow-sm"
-            : "border-brand-green/35 bg-white/[0.08]"
-          : L
-            ? "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 shadow-sm"
-            : "border-white/15 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.07]"
+          ? "border-brand-green/35 bg-white/[0.08]"
+          : "border-white/15 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.07]"
       }`}
     >
       <div className="flex items-center gap-3 px-4 pt-4 pb-3">
         <img src={lang.icon} alt={label} className="size-8 object-contain" />
-        <span className={`text-sm font-semibold ${L ? "text-gray-800" : "text-white"}`}>{label}</span>
+        <span className="text-sm font-semibold text-white">{label}</span>
         {hasFrameworks && (
-          <span className={`ml-auto text-[10px] font-mono ${L ? "text-gray-400" : "text-white/50"}`}>
+          <span className="ml-auto font-mono text-[10px] text-white/50">
             {lang.frameworks.length} fw
           </span>
         )}
         {hasFrameworks && (
           <svg
             viewBox="0 0 16 16"
-            className={`size-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""} ${L ? "text-gray-400" : "text-white/30"}`}
+            className={`size-3.5 text-white/30 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
@@ -140,23 +133,19 @@ function FolderCard({ lang, open, onToggle }: {
       </div>
 
       {open && hasFrameworks && (
-        <div className={`border-t px-4 pb-4 pt-3 ${L ? "border-gray-100" : "border-white/10"}`}>
+        <div className="border-t border-white/10 px-4 pb-4 pt-3">
           <div className="flex flex-wrap gap-2">
             {lang.frameworks.map((fw) => {
               const url = FW_URLS[fw.id];
-              const chipClass = `flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 transition-colors ${
-                L
-                  ? "border-gray-200 bg-gray-50 hover:border-gray-300 hover:bg-gray-100"
-                  : "border-white/15 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]"
-              }`;
+              const chipClass = "flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 py-1.5 transition-colors hover:border-white/25 hover:bg-white/[0.08]";
               const content = (
                 <>
                   <img src={fw.icon} alt={fw.label} className="size-4 object-contain" />
-                  <span className={`text-xs font-medium ${L ? "text-gray-700" : "text-white/80"}`}>
+                  <span className="text-xs font-medium text-white/80">
                     {FW_LABELS[fw.id] ?? fw.id}
                   </span>
                   {url && (
-                    <svg viewBox="0 0 12 12" className={`size-2.5 ${L ? "text-gray-400" : "text-white/30"}`} fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <svg viewBox="0 0 12 12" className="size-2.5 text-white/30" fill="none" stroke="currentColor" strokeWidth="1.5">
                       <path d="M2 10L10 2M5 2h5v5" />
                     </svg>
                   )}
@@ -179,25 +168,23 @@ function FolderCard({ lang, open, onToggle }: {
 
 export function LanguageGrid() {
   const [openId, setOpenId] = useState<string | null>(LANGUAGES[0]?.id ?? null);
-  const { theme } = useTheme();
-  const L = theme === "light";
 
   const toggle = (id: string) => setOpenId((prev) => (prev === id ? null : id));
 
   return (
     <div className="mt-10">
-      <div className="flex items-end justify-between mb-4">
+      <div className="mb-4 flex items-end justify-between">
         <div>
-          <p className={`text-xs font-medium uppercase tracking-wider ${L ? "text-gray-500" : "text-white/40"}`}>
+          <p className="text-xs font-medium uppercase tracking-wider text-white/40">
             Supported runtimes
           </p>
-          <p className={`mt-1 text-sm ${L ? "text-gray-600" : "text-white/55"}`}>
+          <p className="mt-1 text-sm text-white/55">
             Click a language to see available frameworks.
           </p>
         </div>
-        <p className={`text-[11px] hidden sm:block ${L ? "text-gray-500" : "text-white/30"}`}>
+        <p className="hidden text-[11px] text-white/30 sm:block">
           More coming —{" "}
-          <a href="#contacts" className="underline underline-offset-2 hover:text-brand-green transition-colors">
+          <a href="#contacts" className="underline underline-offset-2 transition-colors hover:text-brand-green">
             reach out
           </a>{" "}
           to request a runtime
@@ -205,8 +192,8 @@ export function LanguageGrid() {
       </div>
 
       {LANGUAGES.length === 0 ? (
-        <div className={`rounded-2xl border border-dashed py-12 text-center ${L ? "border-gray-200 bg-gray-50" : "border-white/15 bg-white/[0.02]"}`}>
-          <p className={`text-sm ${L ? "text-gray-500" : "text-white/40"}`}>
+        <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] py-12 text-center">
+          <p className="text-sm text-white/40">
             JS · TS · Python · Go · Rust · WASM — and more
           </p>
         </div>

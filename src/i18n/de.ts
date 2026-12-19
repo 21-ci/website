@@ -7,40 +7,36 @@ export const de: Dict = {
     manifesto: "Manifest",
     contacts: "Kontakt",
     bookCall: "Gespräch buchen",
+    waitlist: "Warteliste",
   },
   hero: {
-    titlePrefix: "21 cloud ist",
-    rotatingPhrases: [
-      "eine günstige, quelloffene Cloud",
-      "die Pay-per-Use-Cloud",
-      "Serverless richtig gemacht",
-      "eine AI-Sandbox-Plattform",
-      "eine Self-Hosting-Lösung",
-    ],
-    titleSuffix: "für Ihr Unternehmen",
-    subtitle: "Code hochladen — wir deployen ihn selbst. Du zahlst nur, wenn er läuft — nicht wie bei VPS, wo du für Leerlauf zahlst.",
+    badge: "Früher Zugang · Open Beta",
+    titlePrefix: "Deploye deinen Code.",
+    titleSuffix: "Nicht dein Ops-Team.",
+    rotatingPhrases: [],
+    subtitle: "Lade jeden Service hoch — wir bauen, deployen und betreiben ihn in deiner Nähe. Erste 1M Anfragen pro Monat kostenlos.",
     features: [
       {
-        lead: "Code hochladen und abheben",
-        text: ": Repo verbinden — wir bauen, deployen und betreiben es. Keine Server zum Mieten, Konfigurieren oder Babysitten.",
+        lead: "Push = Deploy",
+        text: ": Repo verbinden und in unter 2 Minuten live gehen. Kein DevOps, kein Docker, kein VPS.",
       },
       {
-        lead: "Nur zahlen, wenn es genutzt wird",
-        text: ": abgerechnet nach echter Ausführungszeit auf die Millisekunde genau. Leerlauf kostet nichts — anders als ein VPS, den du 24/7 mietest.",
+        lead: "$0.07 pro 1M Anfragen",
+        text: ": nur für echte Ausführungszeit zahlen, auf die Millisekunde genau. Im Leerlauf entstehen keine Kosten.",
       },
       {
-        lead: "Bis zu 70% günstiger",
-        text: ": dasselbe Pay-as-you-go-Modell wie AWS Lambda, zu einem Bruchteil des Preises — mit 1 ms Kaltstart.",
+        lead: "1 ms Kaltstart",
+        text: ": WASM-nativer Runtime. Server in Taschkent, Almaty, Frankfurt — Daten bleiben in deiner Region.",
       },
     ],
-    ctaPrimary: "Gespräch buchen",
-    ctaSecondary: "GitHub",
-    footnote: "Keine Kreditkarte zum Start. Premium-Support und SLAs für Enterprise-Kunden verfügbar.",
+    ctaPrimary: "Warteliste beitreten",
+    ctaSecondary: "Quellcode",
+    footnote: "Keine Kreditkarte erforderlich. Enterprise SLAs verfügbar.",
   },
   pricing: {
     title: "Preise",
     regionLabel: "Region",
-    currencyNote: "Bitte kontaktiere uns für genaue Preise",
+    currencyNote: "Alle Preise in USD",
     tableTitle: "Nur für das bezahlen, was du nutzt",
     unitColumn: "Ressource",
     priceColumn: "Preis in {region}",
@@ -53,14 +49,14 @@ export const de: Dict = {
       },
       payg: {
         name: "Pay-as-you-go",
-        tagline: "schläfst du - zahlst du nicht",
+        tagline: "schläfst du — zahlst du nicht",
         features: [
           "Nur für echte Ausführungszeit",
           "Auto-Skalierung von null bis Peak",
           "Server in Taschkent, Almaty & Frankfurt",
           "Prioritäts-Support per Telegram",
         ],
-        cta: "Gespräch buchen",
+        cta: "Warteliste beitreten",
       },
       enterprise: {
         name: "Enterprise",
@@ -73,22 +69,21 @@ export const de: Dict = {
         cta: "Kontakt aufnehmen",
       },
     },
-    tierLowLoad: "Geringe Last (günstiger Preis)",
-    tierHighLoad: "Hohe Last (bessere Stabilität)",
+    tierLowLoad: "WASM · auto unter 250 RPS",
+    tierHighLoad: "microVM · auto über 250 RPS",
     perUnitFrom: "ab {price}",
     custom: "individuell",
     perMonth: "/Monat",
   },
   openSource: {
     title: "Betreibe deine eigene Serverless-Cloud",
-    body: "21 Cloud ist Open-Source zuerst. Nutze genau dieselbe Infrastruktursoftware wie wir - auf deiner eigenen Hardware. Kostenlos installieren und Cloud-Dienste mit wenigen Klicks auf On-Prem migrieren.",
+    body: "21 Cloud ist Open-Source zuerst. Nutze genau dieselbe Infrastruktursoftware wie wir — auf deiner eigenen Hardware. Kostenlos installieren und Cloud-Dienste mit wenigen Klicks auf On-Prem migrieren.",
     cta: "GitHub-Repository",
     terminalRunning: "→ deine eigene Cloud läuft",
   },
   founder: {
     title: "Fragen? Ruf direkt beim Gründer an",
-    subtitle:
-      "wir sind Mo–So 9:00–19:00 Uhr erreichbar. Bei Dringendem - wir sind für euch da!",
+    subtitle: "wir sind Mo–So 9:00–19:00 Uhr erreichbar. Bei Dringendem — wir sind für euch da!",
     role: "Gründer von 21 Cloud",
     bio: "5+ Jahre Backend & DevOps, Serienunternehmer",
     labels: { email: "E-Mail:", phone: "Telefon:", telegram: "Telegram:", whatsapp: "WhatsApp:" },
@@ -99,18 +94,15 @@ export const de: Dict = {
     },
     cta: {
       title: "Wir sind bereit, wenn du es bist",
-      body: "Wähle einen Termin und sprich direkt mit dem Gründer - kein Vertriebsteam dazwischen.",
+      body: "Wähle einen Termin und sprich direkt mit dem Gründer — kein Vertriebsteam dazwischen.",
       book: "Gespräch buchen",
       telegram: "Nachricht per Telegram",
     },
   },
   footer: {
-    sharing:
-      "Bitte verlinke bei der Verwendung von Materialien der 21 Cloud Website auf die Quelle (wir werden es nicht streng durchsetzen).",
-    registration:
-      "Registrierung: Usbekistan, Taschkent, Yashnobod, Selbständiger BRASTILOV ALEKSEY MIXAYLOVICH",
-    proof:
-      "Registrierungsnachweis und Zahlungsbestätigung per Banküberweisung auf Anfrage an Werktagen.",
+    sharing: "Bitte verlinke bei der Verwendung von Materialien der 21 Cloud Website auf die Quelle.",
+    registration: "Registrierung: Usbekistan, Taschkent, Yashnobod, Selbständiger BRASTILOV ALEKSEY MIXAYLOVICH",
+    proof: "Registrierungsnachweis und Zahlungsbestätigung per Banküberweisung auf Anfrage an Werktagen.",
     tosBefore: "Durch die weitere Nutzung der Website und unserer Dienste stimmst du unseren Nutzungsbedingungen zu: ",
     publicOffer: "Die Informationen auf dieser Seite stellen kein öffentliches Angebot im Sinne der Gesetze Usbekistans und Kasachstans dar.",
   },
@@ -125,13 +117,23 @@ export const de: Dict = {
     dubai: "Dubai",
     frankfurt: "Frankfurt",
   },
+  compare: {
+    title: "Wie wir im Vergleich abschneiden",
+    pingRegionLabel: "Ping aus",
+    coldStart: "Cold Start",
+    pingCol: "Ping",
+    languages: "Runtimes",
+    requests: "Pro 1M Anfragen",
+    provider: "Anbieter",
+    local: "lokal",
+  },
   features: {
     title: "und ein paar Dinge mehr, die dir gefallen",
     subtitle: "Über Tempo und Preis hinaus — die Details, die den Alltag angenehmer machen.",
     cards: [
       {
         title: "eine Rechnung, beliebig viele Dienste",
-        body: "Alle Apps, APIs und Cron-Jobs unter einem Login und einer Rechnung. Neuer Dienst in Sekunden - praktisch für A/B-Tests.",
+        body: "Alle Apps, APIs und Cron-Jobs unter einem Login und einer Rechnung. Neuer Dienst in Sekunden — praktisch für A/B-Tests.",
       },
       {
         title: "Daten bleiben in deiner Region",
@@ -139,27 +141,18 @@ export const de: Dict = {
       },
       {
         title: "funktioniert mit bestehendem Code",
-        body: "Minimale Änderungen (z. B. ein Konnektor für dein Framework) - und es läuft. Probleme? Wir helfen bei der Migration - kein Vendor-Lock-in.",
+        body: "Minimale Änderungen — und es läuft. Probleme? Wir helfen bei der Migration — kein Vendor-Lock-in.",
       },
     ],
   },
   whatIsServerless: {
     label: "was ist serverless?",
     title: "Server, ohne Server",
-    intro: "Du kennst den VPS-Weg: eine Maschine mieten, 24/7 laufen lassen, patchen, skalieren und zahlen, ob jemand vorbeikommt oder nicht. Serverless dreht das um — du lädst nur deinen Code hoch, und die Plattform führt ihn bei Bedarf aus, nur wenn eine Anfrage kommt. Nichts zu verwalten. Das ändert Folgendes:",
+    intro: "Du kennst den VPS-Weg: eine Maschine mieten, 24/7 laufen lassen, patchen, skalieren und zahlen, ob jemand vorbeikommt oder nicht. Serverless dreht das um.",
     cards: [
-      {
-        title: "schneller ausliefern",
-        body: "Kein Infra-Gebastel — von git push zur Live-URL in Sekunden. Kein Provisioning, keine Dockerfiles, kein CI-Setup. Teste eine Idee noch am selben Tag.",
-      },
-      {
-        title: "kein DevOps nötig",
-        body: "Keine Server, die du um 3 Uhr nachts absichern, patchen oder überwachen musst. Ein Entwickler betreibt einen Production-Service — ein ganzes Gehalt, das du sparst.",
-      },
-      {
-        title: "skaliert von selbst",
-        body: "Kein Traffic? Skaliert auf null und kostet nichts. Plötzlicher Ansturm? Startet automatisch Tausende Kopien — ohne Load-Balancer, ohne Kapazitätsplanung.",
-      },
+      { title: "schneller ausliefern", body: "Kein Infra-Gebastel — von git push zur Live-URL in Sekunden." },
+      { title: "kein DevOps nötig", body: "Keine Server, die du um 3 Uhr nachts absichern oder patchen musst." },
+      { title: "skaliert von selbst", body: "Kein Traffic? Skaliert auf null und kostet nichts." },
     ],
   },
   reimagined: {
@@ -188,7 +181,7 @@ export const de: Dict = {
     placeholder: "Partner-Logos des Early Access folgen in Kürze",
   },
   quickStart: {
-    label: "schnellstart",
+    label: "Schnellstart",
     title: "in 2 Minuten in Produktion",
     subtitle: "Stack wählen, Snippet kopieren, pushen. Das ist das ganze Deployment.",
     viewRepo: "Repository öffnen",
@@ -210,14 +203,13 @@ export const de: Dict = {
     perMonth: "/Monat",
     freeTierLabel: "kostenlose Stufe",
   },
-  compare: {
-    title: "Wie wir im Vergleich abschneiden",
-    pingRegionLabel: "Ping aus",
-    coldStart: "Cold Start",
-    pingCol: "Ping",
-    languages: "Runtimes (Programmiersprachen und Frameworks)",
-    requests: "Pro 1M Anfragen",
-    provider: "Anbieter",
-    local: "lokal",
+  waitlist: {
+    title: "Frühen Zugang sichern.",
+    subtitle: "Wir nehmen Teams aus Zentralasien auf. Hinterlasse deine E-Mail — wir melden uns innerhalb von 24 Stunden.",
+    email: "deine@email.com",
+    name: "Name (optional)",
+    submit: "Warteliste beitreten",
+    success: "Du bist auf der Liste. Wir melden uns bald.",
+    error: "Etwas ist schiefgelaufen. Versuche es erneut oder schreib uns per Telegram.",
   },
 };

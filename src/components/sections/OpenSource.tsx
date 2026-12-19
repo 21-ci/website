@@ -5,14 +5,11 @@ import { useLocale } from "../../context/LocaleContext";
 import { GITHUB_URL } from "../../content/links";
 import { trackCta } from "../../lib/analytics";
 import { WorkerCLI } from "../ui/WorkerCLI";
-import { useTheme } from "../../context/ThemeContext";
 import logoInfra from "../../assets/logos/logo-infra.svg";
 import { useReveal } from "../../hooks/useReveal";
 
 export function OpenSource() {
   const { dict } = useLocale();
-  const { theme } = useTheme();
-  const isLight = theme === "light";
   const os = dict.openSource;
   const ref = useReveal<HTMLElement>();
 
@@ -24,14 +21,10 @@ export function OpenSource() {
             src={logoInfra}
             alt=""
             aria-hidden
-            className="mb-6 h-14 w-auto"
-            style={isLight
-              ? { filter: "brightness(0) saturate(100%) invert(36%) sepia(74%) saturate(500%) hue-rotate(185deg) brightness(95%)" }
-              : { opacity: 0.7 }
-            }
+            className="mb-6 h-14 w-auto opacity-70"
           />
           <SectionHeading>{os.title}</SectionHeading>
-          <p className={`mt-6 max-w-xl text-lg leading-relaxed ${isLight ? "text-gray-600" : "text-white/85"}`}>{os.body}</p>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85">{os.body}</p>
           <ButtonLink
             href={GITHUB_URL}
             target="_blank"

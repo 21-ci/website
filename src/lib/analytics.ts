@@ -11,7 +11,8 @@ export type CtaLocation =
   | "pricing"
   | "open_source"
   | "founder_contact"
-  | "navbar";
+  | "navbar"
+  | "waitlist";
 
 export function trackEvent(
   name: string,

@@ -1,19 +1,16 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { LocaleProvider } from "./context/LocaleContext";
-import { ThemeProvider } from "./context/ThemeContext";
-import { DotField } from "./components/effects/DotField";
 import { Navbar } from "./components/sections/Navbar";
 import { Hero } from "./components/sections/Hero";
 import { PartnersCarousel } from "./components/ui/PartnersCarousel";
 import { StatsStrip } from "./components/ui/StatsStrip";
-import { WhatIsServerless } from "./components/sections/WhatIsServerless";
 import { ShipAnything } from "./components/sections/ShipAnything";
 import { QuickStart } from "./components/sections/QuickStart";
-import { Reimagined } from "./components/sections/Reimagined";
 import { Pricing } from "./components/sections/Pricing";
 import { Competitors } from "./components/sections/Competitors";
 import { OpenSource } from "./components/sections/OpenSource";
 import { FounderContact } from "./components/sections/FounderContact";
+import { WaitlistCTA } from "./components/sections/WaitlistCTA";
 import { Footer } from "./components/sections/Footer";
 import { SectionDivider } from "./components/ui/SectionDivider";
 import { TermsOfService } from "./pages/TermsOfService";
@@ -21,31 +18,30 @@ import { TermsOfService } from "./pages/TermsOfService";
 function Landing() {
   return (
     <div className="page-gradient relative min-h-screen">
-      <DotField />
+      <div aria-hidden className="col-grid pointer-events-none fixed inset-0 z-0" />
       <div className="relative z-10">
         <Navbar />
         <main>
-          {/* 1. Hook — who we are + main promise */}
+          {/* 1. Hook */}
           <Hero />
           <StatsStrip />
           <PartnersCarousel />
           <SectionDivider />
-          {/* 2. Context — what serverless is (for VPS-native devs) */}
-          <WhatIsServerless />
-          <SectionDivider />
-          {/* 3. Problem → solution — the core pitch */}
-          <Reimagined />
-          <SectionDivider />
-          {/* 4. Code cluster — deploy it in 2 minutes */}
+          {/* 2. Proof — deploy in 2 minutes */}
           <QuickStart />
           <SectionDivider />
-          {/* 5. Proof + close — beat the competition, show what runs, then price */}
+          {/* 3. Proof — beat the competition */}
           <Competitors />
+          {/* 4. Any stack */}
           <ShipAnything />
+          {/* 5. Pricing */}
           <Pricing />
           <SectionDivider />
-          {/* 6. Reassurance — open-source / self-host, then talk to a human */}
+          {/* 6. Open source / self-host */}
           <OpenSource />
+          {/* 7. CTA — waitlist */}
+          <WaitlistCTA />
+          {/* 8. Talk to a human */}
           <FounderContact />
         </main>
         <Footer />
@@ -57,17 +53,14 @@ function Landing() {
 export default function App() {
   return (
     <BrowserRouter>
-      <ThemeProvider>
-        <LocaleProvider>
-          <Routes>
-            {/* Language-prefixed routes for SEO crawlability */}
-            <Route path="/:lang" element={<Landing />} />
-            <Route path="/:lang/*" element={<Landing />} />
-            <Route path="/legal/tos" element={<TermsOfService />} />
-            <Route path="/" element={<Landing />} />
-          </Routes>
-        </LocaleProvider>
-      </ThemeProvider>
+      <LocaleProvider>
+        <Routes>
+          <Route path="/:lang" element={<Landing />} />
+          <Route path="/:lang/*" element={<Landing />} />
+          <Route path="/legal/tos" element={<TermsOfService />} />
+          <Route path="/" element={<Landing />} />
+        </Routes>
+      </LocaleProvider>
     </BrowserRouter>
   );
 }
