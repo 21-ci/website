@@ -2,7 +2,7 @@
 // Deploy `dist` to an existing rt (0.1.1) service as static assets.
 //   node scripts/deploy-static.mjs [--dry-run]
 // Env: RT_URL (https://… ; http only for loopback), RT_TOKEN (tenant-scoped rtk_… key, scope
-// deploy or services:write), RT_SERVICE (svc_<26-char ULID> id; or `service_id` under [deploy] in 21ci.toml).
+// deploy or services:write), RT_SERVICE (svc_<26-char ULID> id).
 // Flow: POST asset-uploads {files,config} -> PUT missing blobs -> POST versions?assets=…&activate=after_build
 // with the fixed runtime entry as body. No DNS or other mutation.
 import { createHash } from "node:crypto";
@@ -78,8 +78,8 @@ if (dryRun) {
 
 const base = (process.env.RT_URL ?? "").replace(/\/+$/, "");
 const token = process.env.RT_TOKEN ?? "";
-let service = process.env.RT_SERVICE ?? tomlValue("deploy", "service_id") ?? "";
-if (!base || !token || !service) fail("RT_URL, RT_TOKEN and a service id (RT_SERVICE or [deploy] service_id) are required");
+let service = process.env.RT_SERVICE ?? "";
+if (!base || !token || !service) fail("RT_URL, RT_TOKEN and RT_SERVICE are required");
 if (!/^svc_[0-9A-HJKMNP-TV-Z]{26}$/i.test(service)) fail("service id must be the svc_<ULID> id (e.g. from `21ci service get <slug>`); slugs are not accepted by /v1/services/{id}");
 service = `svc_${service.slice(4).toUpperCase()}`;
 if (!token.startsWith("rtk_")) fail("RT_TOKEN must be a tenant-scoped rtk_… key, not an operator/root token");
