@@ -1,0 +1,16 @@
+name = "website"
+main = "runtime-entry.ts"
+compatibility_date = "2026-12-19"
+
+[build]
+command = "npm run build"
+
+[assets]
+directory = "dist"
+not_found_handling = "single-page-application"
+html_handling = "auto-trailing-slash"
+
+[deploy]
+# Public id of the existing service (svc_ + 26-char ULID, not the slug); or set RT_SERVICE.
+# Deploy with: node scripts/deploy-static.mjs
+service_id = ""
